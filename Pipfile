@@ -5,13 +5,13 @@ name = "pypi"
 
 [packages]
 python-dotenv = "*"
-smart-open = "*"
-jupyter ="*"
+smart-open = {extras = ["s3"]}
 pybloomfiltermmap3 = "*"
 jsonlines = "*"
+huggingface_hub = "*"
 
 [dev-packages]
 ipykernel = "*"
-
+jupyter = "*"
 [requires]
 python_version = "3.11"

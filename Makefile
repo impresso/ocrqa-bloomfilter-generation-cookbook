@@ -45,6 +45,9 @@ LOGGING_LEVEL ?= INFO
 include cookbook/setup.mk
 
 # help: Show this help message
+# This is a double colon target, all relevant targets should add their own help after
+# the target definition
+
 help::
 	@echo ""
 	@echo "Usage: make [target]"
@@ -67,32 +70,54 @@ LANGUAGE_LIST ?= de fr
 
 
 VERSION           ?= 1.0.5
-LANGUAGE          := de
-TASK			  := ocrqa
+LANGUAGE          ?= de
+TASK              := ocrqa
 MODEL_SHORT_NAME  := wp
-FP_PROB           := 0.001
+FP_PROB           := 0.00001
+MIN_FREQUENCY     ?= 3
 # MODEL_ID = TASK [ "_" SUBTASK ] "-" MODEL_SPECIFITY [ "_" MODEL_VERSION ] "-" LANG  ;
 
-de-REALWORD-FILES := lex/de/realwords.rw.txt lex/de/oldspelling.rw.txt
-de-FREQUENCY-FILES := lex/de/dewiki.unigram.freq.tsv
-de-NONWORD-FILES := lex/de/nonwords.nw.txt
 
-fr-REALWORD-FILES := lex/fr/realwords.rw.txt lex/fr/morphalou31.rw.txt
-fr-FREQUENCY-FILES := lex/fr/frwiki.unigram.freq.tsv
-fr-NONWORD-FILES := lex/fr/nonwords.nw.txt
+
+de_LEX_FILES += lex/de/realwords.rw.txt.bz2 
+de_LEX_FILES += lex/de/dewiki.unigram.freq.tsv.bz2
+de_LEX_FILES += lex/de/nonwords.nw.txt.bz2
+
+fr_LEX_FILES += lex/fr/realwords.rw.txt.bz2 lex/fr/morphalou31.rw.txt.bz2 lex/fr/single_char.rw.txt.bz2 
+fr_LEX_FILES += lex/fr/frwiki.unigram.freq.tsv.bz2
+fr_LEX_FILES += lex/fr/nonwords.nw.txt.bz2
 
 # Path to the built Bloom filter dictionary file
 # MODEL_ID_SCHEMA: spacy_v3.6.0-multilingual
 BLOOM_FILTER_FILE := $(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
   $(call log.info, BLOOM_FILTER_FILE)
 
+# Pattern rule to generate a Bloom filter for any language
+%-bloom: $(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-%.bloom
+	$(MAKE) $<
+
+# Actual build rule for the Bloom filter
+$(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-%.bloom:
+	mkdir -p $(@D) && \
+	python3 lib/ocrqa_create_bloom_filter.py -p $(FP_PROB) --diagnose-bloom -o $@ --min-frequency $(MIN_FREQUENCY) -l $@.log\
+		$(value $*_LEX_FILES) 
+
+all-blooms:
+	$(MAKE) $(foreach lang,$(LANGUAGE_LIST),$(lang)-bloom)
 
 
 HF_MODEL_DIR      := OCR-quality-assessment-unigram
+
+
 .PHONY: copy-bloom
 copy-bloom:
 	@echo "Copying Bloom filter from $(BLOOM_FILTER_FILE) to $(HF_MODEL_DIR)/bloom/"
-	cp $(BLOOM_FILTER_FILE) $(HF_MODEL_DIR)/bloom/
+	cp $(BLOOM_FILTER_FILE) $(HF_MODEL_DIR)
+
+help::
+	@echo "copy-bloom"
+	@echo "    Copy Bloom filter to HuggingFace module directory."
+
 
 .PHONY: commit-bloom
 commit-bloom:
@@ -101,13 +126,51 @@ commit-bloom:
 	git add bloom/ && \
 	git commit -m "Update Bloom filter: $(VERSION) $(LANGUAGE) $(MODEL_SHORT_NAME) FP=$(FP_PROB)"
 
-.PHONY: push-bloom
+help::
+	@echo "commit-bloom"
+	@echo "    Commit Bloom filter changes to git repository."
+
+
+
 push-bloom:
 	@echo "Pushing committed updates in HuggingFace module."
 	cd $(HF_MODEL_DIR) && git push
 
-.PHONY: deploy-bloom
+.PHONY: push-bloom
+help::
+	@echo "push-bloom"
+	@echo "    Push Bloom filter changes to remote repository."
+
+
+
 deploy-bloom: copy-bloom commit-bloom push-bloom
 	@echo "Bloom filter deployed successfully."
 
-.PHONY: $(PHONY_TARGETS)
+.PHONY: deploy-bloom
+help::
+	@echo "deploy-bloom"
+	@echo "    Deploy Bloom filter (copy, commit, and push)."
+
+
+
+compress-lexicons:
+	bzip2 lex/*/*.txt lex/*/*.tsv
+
+sort-lexicons: decompress-lexicons
+	for f in $(shell ls lex/*/*.rw.txt ) ; do \
+		sort -u "$$f" > "$$f".tmp && mv $$f.tmp $$f; \
+	done
+
+.PHONY: compress-lexicons
+help::
+	@echo "compress-lexicons"
+	@echo "    Compress all lexicon files using bzip2."
+
+
+.PHONY: decompress-lexicons
+decompress-lexicons:
+	bunzip2 lex/*/*.txt.bz2 lex/*/*.tsv.bz2
+
+help::
+	@echo "decompress-lexicons"
+	@echo "    Decompress lexicon files compressed with bzip2."
