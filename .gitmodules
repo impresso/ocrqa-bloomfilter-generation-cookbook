@@ -4,3 +4,7 @@
 [submodule "cookbook"]
 	path = cookbook
 	url = git@github.com:impresso/impresso-make-cookbook.git
+[submodule "impresso-ocr-qa-unigram"]
+	path = impresso-ocr-qa-unigram
+	url = git@github.com:impresso/impresso-ocr-qa-unigram.git
+	branch = main
