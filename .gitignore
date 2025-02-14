@@ -13,3 +13,5 @@ config.local.mk
 .aws/credentials
 lb/*
  mallet-v7-test/*
+*.txt.new
+*.txt.old
