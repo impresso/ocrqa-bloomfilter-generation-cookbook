@@ -1,29 +1,34 @@
-# Makefile for collecting and processing OCRQA data
-# Read the README.md for more information on how to use this Makefile.
-# Or run `make` for online help.
+#### ENABLE LOGGING FIRST
+# USER-VARIABLE: LOGGING_LEVEL
+# Defines the logging level for the Makefile.
 
-###
-# SETTINGS FOR THE MAKE PROGRAM
+# Load our make logging functions
+include cookbook/log.mk
 
-# Define the shell to use for executing commands
-SHELL := /bin/dash
+# USER-VARIABLE: CONFIG_LOCAL_MAKE
+# Defines the name of the local configuration file to include.
+#
+# This file is used to override default settings and provide local configuration. If a
+# file with this name exists in the current directory, it will be included. If the file
+# does not exist, it will be silently ignored. Never add the file called config.local.mk
+# to the repository! If you have stored config files in the repository set the
+# CONFIG_LOCAL_MAKE variable to a different name.
+CONFIG_LOCAL_MAKE ?= config.local.mk
+  $(call log.info, CONFIG_LOCAL_MAKE)
 
-# Enable strict error handling
-export SHELLOPTS := errexit:pipefail
+# Load local config if it exists (ignore silently if it does not exists)
+-include $(CONFIG_LOCAL_MAKE)
 
-# Keep intermediate files generated for the build process
-.SECONDARY:
 
-# Delete intermediate files if the target fails
-.DELETE_ON_ERROR:
+# Now we can use the logging function to show the current logging level
+  $(call log.info, LOGGING_LEVEL)
 
-# Suppress all default rules
-.SUFFIXES:
+# BASIC CONFIGURATION AND SETTINGS FOR THE MAKE PROGRAM
+include cookbook/make_settings.mk
 
-# A variable for representing an empty string
-EMPTY :=
-#  we cannot use log.debug here because it is not defined yet.
-#  $(call log.debug, EMPTY)
+# OVERWRITE THE SHELL VARIABLE here if you need to use a different shell than /bin/dash
+# SHELL := /bin/bash
+
 
 ###
 # SETTINGS FOR THE BUILD PROCESS
@@ -32,9 +37,6 @@ CONFIG_LOCAL_MAKE ?= config.local.mk
 # Load local config if it exists (ignore silently if it does not exists)
 -include $(CONFIG_LOCAL_MAKE)
 
-
-# Load our make logging functions
-include cookbook/log.mk
 
 # now we can show the content of the local config
   $(call log.debug, CONFIG_LOCAL_MAKE)
@@ -74,7 +76,7 @@ LANGUAGE          ?= de
 TASK              := ocrqa
 MODEL_SHORT_NAME  := wp
 FP_PROB           := 0.00001
-MIN_FREQUENCY     ?= 3
+MIN_FREQUENCY     ?= 2
 # MODEL_ID = TASK [ "_" SUBTASK ] "-" MODEL_SPECIFITY [ "_" MODEL_VERSION ] "-" LANG  ;
 
 
@@ -83,7 +85,7 @@ de_LEX_FILES += lex/de/realwords.rw.txt.bz2
 de_LEX_FILES += lex/de/dewiki.unigram.freq.tsv.bz2
 de_LEX_FILES += lex/de/nonwords.nw.txt.bz2
 
-fr_LEX_FILES += lex/fr/realwords.rw.txt.bz2 lex/fr/morphalou31.rw.txt.bz2 lex/fr/single_char.rw.txt.bz2 
+fr_LEX_FILES += lex/fr/realwords.rw.txt.bz2 lex/fr/morph.rw.txt.bz2 lex/fr/single_char.rw.txt.bz2 
 fr_LEX_FILES += lex/fr/frwiki.unigram.freq.tsv.bz2
 fr_LEX_FILES += lex/fr/nonwords.nw.txt.bz2
 
@@ -99,8 +101,8 @@ BLOOM_FILTER_FILE := $(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)
 # Actual build rule for the Bloom filter
 $(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-%.bloom:
 	mkdir -p $(@D) && \
-	python3 lib/ocrqa_create_bloom_filter.py -p $(FP_PROB) --diagnose-bloom -o $@ --min-frequency $(MIN_FREQUENCY) -l $@.log\
-		$(value $*_LEX_FILES) 
+	python3 lib/ocrqa_create_bloom_filter.py -p $(FP_PROB) --diagnose-bloom -o $@ --min-frequency $(MIN_FREQUENCY) -l $@.log  $(value $*_LEX_FILES)
+		 
 
 all-blooms:
 	$(MAKE) $(foreach lang,$(LANGUAGE_LIST),$(lang)-bloom)
@@ -152,6 +154,23 @@ help::
 	@echo "    Deploy Bloom filter (copy, commit, and push)."
 
 
+deploy-all-blooms: $(foreach lang,$(LANGUAGE_LIST),deploy-$(lang)-bloom)
+
+.PHONY: deploy-all-blooms
+help::
+	@echo "deploy-all-blooms"
+	@echo "    Deploy Bloom filters for all languages (copy, commit, and push)."
+
+deploy-%-bloom: %-bloom
+	$(MAKE) copy-bloom LANGUAGE=$* && \
+	$(MAKE) commit-bloom LANGUAGE=$* && \
+	$(MAKE) push-bloom LANGUAGE=$*
+
+.PHONY: deploy-%-bloom
+help::
+	@echo "deploy-%-bloom"
+	@echo "    Deploy Bloom filter for a specific language (copy, commit, and push)."
+
 
 compress-lexicons:
 	bzip2 lex/*/*.txt lex/*/*.tsv
@@ -174,3 +193,6 @@ decompress-lexicons:
 help::
 	@echo "decompress-lexicons"
 	@echo "    Decompress lexicon files compressed with bzip2."
+
+include cookbook-repo-addons/triage.mk
+include cookbook-repo-addons/triage_gertwol.mk
