@@ -47,14 +47,16 @@ Note:
 """
 
 import argparse
+import collections
 import json
 import logging
 from typing import Dict, Any, Optional, Sequence, Set, List
-import re
+
 import unicodedata
 from smart_open import open as smart_open
 from pybloomfilter import BloomFilter
 import sys
+from ocrqa_normalization import subtokens
 
 
 # New: Define SmartFileHandler at module level
@@ -62,52 +64,6 @@ class SmartFileHandler(logging.FileHandler):
     def _open(self) -> any:
         """Open the log file using smart_open and return a file-like object."""
         return smart_open(self.baseFilename, self.mode, encoding="utf-8")
-
-
-# Compile regexes once for efficiency
-PUNCT_RE: re.Pattern = re.compile(
-    r"""
-        [
-        „|•<>!'"#%&\x27        # Quotes and general punctuation
-        `()*,-./:;?@           # Basic ASCII punctuation
-        [\\~\]_{}              # Brackets and special characters
-        \xa1\xab\xb7\xbb\xbf   # Unicode punctuation (¡«·»¿)
-        —^'                    # Em dash, caret, apostrophe
-        ¦§£=                   # Special symbols (broken bar, section, pound, equals)
-        ]
-    """,
-    re.VERBOSE,
-)
-
-DIGIT_RE: re.Pattern = re.compile(r"\d")
-
-
-def delete_punctuation(s: str) -> str:
-    """Remove punctuation from the input string s.
-
-    Args:
-        s (str): Input string.
-
-    Returns:
-        str: String with punctuation replaced by spaces.
-    """
-    return PUNCT_RE.sub(" ", s)
-
-
-# Modified: Remove unused 'options' parameter.
-def subtokens(w: str) -> List[str]:
-    """Normalize and tokenize a word.
-
-    Args:
-        w (str): Input word.
-
-    Returns:
-        List[str]: List of normalized subtokens.
-    """
-    w = unicodedata.normalize("NFKC", w)
-    w = DIGIT_RE.sub("0", w)
-    w = delete_punctuation(w)
-    return w.split()
 
 
 def get_effective_filename(filename: str) -> str:
@@ -144,17 +100,21 @@ class BloomFilterProcessor(object):
         log_level: str = "INFO",
         log_file: Optional[str] = None,
         min_frequency: int = 2,
+        single_char_min_frequency: int = 20,
     ) -> None:
         self.input_files = input_files
         self.bloom_path = bloom_path
         self.fp_probability = fp_probability
         self.words_set: Set[str] = set()
         self.exclude_set: Set[str] = set()
+        self.low_freq_excluded: Set[str] = set()
         self.bf: Optional[BloomFilter] = None
         self.config = config or {}
         self.log_level = log_level
         self.log_file = log_file
         self.min_frequency = min_frequency
+        self.single_char_min_frequency = single_char_min_frequency
+        self.stats = collections.defaultdict(int)
         self.setup_logging()
 
     def setup_logging(self) -> None:
@@ -164,45 +124,102 @@ class BloomFilterProcessor(object):
             handlers.append(SmartFileHandler(self.log_file, mode="w"))
         logging.basicConfig(
             level=self.log_level,
-            format="%(asctime)s %(levelname)s: %(message)s",
+            format="%(asctime)-15s %(filename)s:%(lineno)d %(levelname)s: %(message)s",
             handlers=handlers,
             force=True,
         )
 
-    def process_file(self, path: str) -> None:
-        """Process an input file and update the word or exclude sets accordingly."""
-        logging.info(f"Processing file: {path}")
-        # Determine effective filename for extension checking.
-        effective_path = get_effective_filename(path)
+    def process_frequency_file(self, path: str) -> None:
+        """Process a frequency file and update the word set accordingly."""
+
+        logging.info(f"Processing frequency file: {path}")
         with smart_open(path, "r", encoding="utf-8") as f:
             for line in f:
                 if line.startswith("##"):
                     continue
                 line_clean = line.rstrip().lower()
                 parts = line_clean.split("\t")
+                self.stats["freq_words_read"] += 1
 
-                # Frequency file processing:
-                if effective_path.endswith(".freq.tsv"):
-                    if len(parts) == 2 and parts[0].isdigit():
+                if len(parts) == 2 and parts[0].isdigit():
+                    word_len = len(parts[1])
+                    if word_len > 1:
                         if int(parts[0]) < self.min_frequency:
+                            self.stats["freq_words_filtered"] += 1
+                            tokens = subtokens(parts[1])
+                            self.low_freq_excluded.update(tokens)
                             continue
-                        word = parts[1]
                     else:
-                        logging.warning(
-                            f"Skipping invalid line in frequency file {path}:"
-                            f" {line.strip()}"
-                        )
-                        continue
+                        if int(parts[0]) < self.single_char_min_frequency:
+                            self.stats["single_char_words_filtered"] += 1
+                            self.low_freq_excluded.add(parts[1])
+                            continue
+                    word = parts[1]
+                    self.stats["words_accepted"] += 1
                 else:
-                    word = line_clean
+                    logging.warning(
+                        f"Skipping invalid line in frequency file {path}:"
+                        f" {line.strip()}"
+                    )
+                    self.stats["invalid_lines_filtered"] += 1
+                    continue
 
-                # Process nonword files: update exclude_set. Else filter tokens.
-                if effective_path.endswith(".nw.txt"):
-                    self.exclude_set.update(subtokens(word))
-                else:
-                    tokens = subtokens(word)
-                    filtered_tokens = [t for t in tokens if t not in self.exclude_set]
-                    self.words_set.update(filtered_tokens)
+                tokens = subtokens(word)
+                filtered_tokens = [t for t in tokens if t not in self.exclude_set]
+
+                self.words_set.update(filtered_tokens)
+                self.stats["subwords_accepted"] += len(filtered_tokens)
+                self.stats["subwords_filtered"] += len(tokens) - len(filtered_tokens)
+                self.stats["low_freq_excluded"] += len(self.low_freq_excluded)
+
+    def process_nonword_file(self, path: str) -> None:
+        """Process a nonword file and update the exclude set accordingly."""
+
+        logging.info(f"Processing nonword file: {path}")
+        with smart_open(path, "r", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("##"):
+                    continue
+                line_clean = line.rstrip().lower()
+                self.stats["nonwords_read"] += 1
+
+                tokens = subtokens(line_clean)
+                logging.info(f"Nonword tokens: {tokens}")
+                self.exclude_set.update(tokens)
+                self.stats["nonwords_count"] += len(tokens)
+        logging.info(
+            f"Excluded {len(self.exclude_set)} words that should never be added"
+        )
+
+    def process_realword_file(self, path: str) -> None:
+        """Process a real-word file and update the word set accordingly."""
+        logging.info(f"Processing real-word file: {path}")
+        with smart_open(path, "r", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("##"):
+                    continue
+                line_clean = line.rstrip().lower()
+                self.stats["realwords_read"] += 1
+
+                tokens = subtokens(line_clean)
+                filtered_tokens = [t for t in tokens if t not in self.exclude_set]
+
+                self.words_set.update(filtered_tokens)
+                self.stats["realwords_accepted"] += len(filtered_tokens)
+                self.stats["realwords_nonwords_filtered"] += len(tokens) - len(
+                    filtered_tokens
+                )
+
+    def process_file(self, path: str) -> None:
+        """Process an input file and update the word or exclude sets accordingly."""
+
+        effective_path = get_effective_filename(path)
+        if effective_path.endswith(".freq.tsv"):
+            self.process_frequency_file(path)
+        elif effective_path.endswith(".nw.txt"):
+            self.process_nonword_file(path)
+        else:
+            self.process_realword_file(path)
 
     def run(self) -> None:
         """Run the bloom filter creation process."""
@@ -218,22 +235,86 @@ class BloomFilterProcessor(object):
 
         for file in sorted_files:
             self.process_file(file)
-        # The difference_update is kept as an extra safeguard.
-        if self.exclude_set:
-            before = len(self.words_set)
-            self.words_set.difference_update(self.exclude_set)
-            after = len(self.words_set)
-            logging.info(
-                "Excluded %d words from bloom filter (words removed: %d)",
-                len(self.exclude_set),
-                before - after,
-            )
+
+        # Remove low-frequency word parts that come from high-frequency words
+        logging.info(
+            "low_freq_excluded before removing parts from high-frequency words:"
+            f" {len(self.low_freq_excluded)}"
+        )
+        for w in self.words_set:
+            if w in self.low_freq_excluded:
+                self.low_freq_excluded.remove(w)
+        self.stats["low_freq_excluded"] = len(self.low_freq_excluded)
+        logging.info(
+            "low_freq_excluded after removing parts from high-frequency words:"
+            f" {len(self.low_freq_excluded)}"
+        )
+        logging.info("Lexical processing complete.")
+
+        for k in self.stats:
+            if k in self.stats:
+                logging.info(f"  - {k}: {self.stats[k]}")
+
         count_estimate = len(self.words_set)
         logging.info(f"Estimated word count: {count_estimate}")
         self.bf = BloomFilter(count_estimate, self.fp_probability, self.bloom_path)
         for w in self.words_set:
             self.bf.add(w)
         logging.info(f"Bloom Filter created and saved to {self.bloom_path}")
+
+    def diagnose_bloom_filter(self) -> None:
+        """Test the bloom filter against excluded and known words."""
+        if self.bf is None:
+            logging.warning("Bloom filter not initialized. Skipping diagnosis.")
+            return
+
+        excluded_false_positives = 0
+        for word in self.exclude_set:
+            if word in self.bf:
+                excluded_false_positives += 1
+                logging.warning(
+                    f"Excluded word '{word}' found in bloom filter (false positive)"
+                )
+
+        known_absent = 0
+        for word in self.words_set:
+            if word not in self.bf:
+                known_absent += 1
+                logging.warning(f"Known word '{word}' not found in bloom filter")
+
+        logging.info("Diagnosis Results:")
+        logging.info(f"  - Excluded words in bloom filter: {excluded_false_positives}")
+        logging.info(f"  - Known words not in bloom filter: {known_absent}")
+
+        freq_excluded_false_positives = 0
+        for word in self.low_freq_excluded:
+            if word in self.bf:
+                freq_excluded_false_positives += 1
+
+        logging.info(
+            f"  - Low-frequency words in bloom filter: {freq_excluded_false_positives}"
+        )
+        # Calculate and log proportions
+        if self.exclude_set:
+            excluded_fp_proportion = excluded_false_positives / len(self.exclude_set)
+            logging.info(
+                "  - Proportion of excluded words in bloom filter:"
+                f" {excluded_fp_proportion:.8f}"
+            )
+        if self.words_set:
+            known_absent_proportion = known_absent / len(self.words_set)
+            logging.info(
+                "  - Proportion of known words not in bloom filter:"
+                f" {known_absent_proportion:.8f}"
+            )
+        if self.low_freq_excluded:
+            freq_excluded_fp_proportion = freq_excluded_false_positives / len(
+                self.low_freq_excluded
+            )
+            logging.info(
+                "  - Proportion of low-frequency words in bloom filter:"
+                f" {freq_excluded_fp_proportion:.8f}"
+            )
 
 
 def parse_arguments(args: Optional[Sequence[str]] = None) -> argparse.Namespace:
@@ -265,7 +346,7 @@ def parse_arguments(args: Optional[Sequence[str]] = None) -> argparse.Namespace:
         type=str,
         dest="bloom_path",
         default="wdict.bloom",
-        help="Path to store the bloom filter (default: wdict.bloom)",
+        help="Path to store the bloom filter (default: %(default)s)",
     )
     parser.add_argument(
         "-p",
@@ -273,7 +354,7 @@ def parse_arguments(args: Optional[Sequence[str]] = None) -> argparse.Namespace:
         type=float,
         dest="fp_probability",
         default=0.001,
-        help="Desired false positive probability (default: 0.001)",
+        help="Desired false positive probability (default: %(default)s)",
     )
     parser.add_argument(
         "--log-level",
@@ -287,7 +368,18 @@ def parse_arguments(args: Optional[Sequence[str]] = None) -> argparse.Namespace:
         "--min-frequency",
         type=int,
         default=2,
-        help="Minimum frequency count to include an item (default: 2)",
+        help="Minimum frequency count to include an item (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--single-char-min-frequency",
+        type=int,
+        default=20,
+        help="Minimum frequency count to include an item (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--diagnose-bloom",
+        action="store_true",
+        help="Test the bloom filter against excluded and known words",
     )
     return parser.parse_args(args)
 
@@ -318,6 +410,7 @@ def main(args: Optional[Sequence[str]] = None) -> None:
     if args is None:
         args = sys.argv[1:]
     options = parse_arguments(args)
+
     config = load_configuration(options.config)
     processor = BloomFilterProcessor(
         input_files=options.input_files,
@@ -327,8 +420,13 @@ def main(args: Optional[Sequence[str]] = None) -> None:
         log_level=options.log_level,
         log_file=options.log_file,
         min_frequency=options.min_frequency,
+        single_char_min_frequency=options.single_char_min_frequency,
     )
+    logging.info(options)
     processor.run()
+
+    if options.diagnose_bloom:
+        processor.diagnose_bloom_filter()
 
 
 if __name__ == "__main__":
