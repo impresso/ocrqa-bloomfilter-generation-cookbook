@@ -96,7 +96,6 @@ fr_LEX_FILES += lex/fr/frwiki.unigram.freq.tsv.bz2
 
 
 # Path to the built Bloom filter dictionary file
-# MODEL_ID_SCHEMA: spacy_v3.6.0-multilingual
 BLOOM_FILTER_FILE := $(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
   $(call log.info, BLOOM_FILTER_FILE)
 
@@ -118,10 +117,14 @@ HF_MODEL_DIR      := OCR-quality-assessment-unigram
 
 
 .PHONY: copy-bloom
+# LANGUAGE=de make copy-bloom
+# LANGUAGE=fr make copy-bloom
 copy-bloom:
 	@echo "Copying Bloom filter from $(BLOOM_FILTER_FILE) to $(HF_MODEL_DIR)/bloom/"
-	cp $(BLOOM_FILTER_FILE) $(HF_MODEL_DIR)
+	cp -a $(BLOOM_FILTER_FILE) $(BLOOM_FILTER_FILE).log $(HF_MODEL_DIR)
 
+all-copy-bloom:
+	$(MAKE) $(foreach lang,$(LANGUAGE_LIST),$(lang)-bloom)
 help::
 	@echo "copy-bloom"
 	@echo "    Copy Bloom filter to HuggingFace module directory."
