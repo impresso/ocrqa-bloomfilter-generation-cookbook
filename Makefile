@@ -83,7 +83,6 @@ MIN_FREQUENCY     ?= 2
 # interactive curation files
 de_LEX_FILES += lex/de/realword_ocr_errors.nw.txt lex/de/ocr_errors.nw.txt 
 de_LEX_FILES += lex/de/old_spelling.rw.txt lex/de/modern_spelling.rw.txt
-
 # other files
 de_LEX_FILES += lex/de/dewiki.unigram.freq.tsv.bz2
 
@@ -92,7 +91,6 @@ de_LEX_FILES += lex/de/dewiki.unigram.freq.tsv.bz2
 fr_LEX_FILES += lex/fr/realword_ocr_errors.nw.txt lex/fr/ocr_errors.nw.txt
 fr_LEX_FILES += lex/fr/old_spelling.rw.txt lex/fr/modern_spelling.rw.txt
 # other files
-fr_LEX_FILES += lex/fr/realwords.rw.txt.bz2 
 fr_LEX_FILES += lex/fr/morph.rw.txt.bz2 lex/fr/single_char.rw.txt.bz2 
 fr_LEX_FILES += lex/fr/frwiki.unigram.freq.tsv.bz2
 
