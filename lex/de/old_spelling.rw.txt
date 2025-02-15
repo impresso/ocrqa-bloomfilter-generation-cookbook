@@ -26,7 +26,6 @@ bundesräthliche
 bundesräthlichen
 bundesraths
 bundesrathsbeschluss
-bundesrathsbeschluß
 bureauarbeiten
 büreaudiener
 büreaukosten
@@ -115,6 +114,7 @@ nationalrathe
 nationalräthlichen
 nationalraths
 nationalrathsbeschluss
+neuyorker
 nöthigenfalls
 örlikon
 östreichische
