@@ -4,7 +4,7 @@ MAX_ANNOTATIONS ?= 20
 #IGNORE_GERTWOL_UNKNOWN ?= $(EMPTY)
 IGNORE_GERTWOL_UNKNOWN ?= --ignore-gertwol-unknown
 extract-de-gertwol:
-	mkdir -p $(BUILD_DIR)/triage && \
+	mkdir -p $(BUILD_DIR)/triage-$(EXTRACT_LANGUAGE)/ && \
 	python lib/extract_unknown_words.py \
 	--s3-prefix s3://40-processed-data-sandbox/ocrqalexicon/ocrqalexicon-ocrqa-wp_v1.0.5_v1-0-0/$(NEWSPAPER)/ \
 	-e $(BUILD_DIR)/triage-$(EXTRACT_LANGUAGE)/$(NEWSPAPER).txt \
