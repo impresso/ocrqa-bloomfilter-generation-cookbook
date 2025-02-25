@@ -6,8 +6,8 @@ config.local.mk
 
 *.war
 *.ear
-
-
+unknown_words.json
+out.txt
 .java-version
 .aws/config
 .aws/credentials
