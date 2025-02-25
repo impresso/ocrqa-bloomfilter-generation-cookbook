@@ -45,7 +45,7 @@ CONFIG_LOCAL_MAKE ?= config.local.mk
 LOGGING_LEVEL ?= INFO
 
 include cookbook/setup.mk
-
+include cookbook/setup_python.mk
 # help: Show this help message
 # This is a double colon target, all relevant targets should add their own help after
 # the target definition
@@ -68,7 +68,7 @@ include cookbook/setup_python.mk
 # Define required variables
 
 #LANGUAGE_LIST ?= de de19th fr
-LANGUAGE_LIST ?= de fr
+LANGUAGE_LIST ?= de fr en 
 
 
 VERSION           ?= 1.0.6
@@ -93,6 +93,8 @@ fr_LEX_FILES += lex/fr/old_spelling.rw.txt lex/fr/modern_spelling.rw.txt
 # other files
 fr_LEX_FILES += lex/fr/morph.rw.txt.bz2 lex/fr/single_char.rw.txt.bz2 
 fr_LEX_FILES += lex/fr/frwiki.unigram.freq.tsv.bz2
+
+en_LEX_FILES += lex/en/modern_spelling.rw.txt
 
 
 # Path to the built Bloom filter dictionary file
