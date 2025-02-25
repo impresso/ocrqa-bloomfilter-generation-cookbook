@@ -170,6 +170,7 @@ mahnahmen
 mahregeln
 mährend
 malland
+marchai
 matznahmen
 melben
 melche
@@ -247,6 +248,7 @@ wahrungen
 webet
 weilgehend
 welehe
+wellkrieg
 weltgehend
 wirklieb
 wirtschaf

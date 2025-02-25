@@ -135,6 +135,7 @@ distanzenzeiger
 divisionsgerichtes
 divisionskreise
 divisionskreises
+dollarmarktes
 donnerstagnummer
 doppelschlafzimmer
 drahtmeldung
@@ -167,6 +168,7 @@ eröffnungswort
 ersatztreibstoffe
 ertragshaus
 erwahrung
+erwerbsausgleichskasse
 exmeister
 fähigkeitsausweises
 familienlohn
@@ -201,6 +203,7 @@ gaspreiserhöhung
 gasrationierung
 gaszuteilung
 gebäuderationalisierung
+gebefreudigkeit
 gebrauchstarif
 geldanweisungsverkehr
 geldflüssigkeit
@@ -306,6 +309,7 @@ kleinpflanzer
 kohleneinfuhr
 kohlenzufuhren
 kombiheft
+kombimöbel
 kommissionsantrag
 kommissionsreferent
 kommissionsreferenten
@@ -381,6 +385,7 @@ militärpatienten
 minderausgabe
 mindereinnahme
 minderheitsantrag
+mitgliederzusammenkunft
 mitgliedländer
 mittagskonzert
 mittelknecht
@@ -421,6 +426,7 @@ obergerichtskanzlei
 obertelegraphendirektion
 obligationenkapitals
 offizierbildungsschule
+ovaltabletten
 paketträger
 pariserplatz
 parkkolonnen
@@ -451,7 +457,9 @@ presseorientierung
 prinzenring
 privatversicherungswesen
 punktfrei
+qualitätsmöbel
 radiogramm
+radrennklub
 randtitel
 rationierungsausweise
 rationierungsausweisen
@@ -503,9 +511,11 @@ sparhefte
 spätgottesdienst
 spätmesse
 spedierte
+spitzenfilm
 sporttrupp
 sportvorschau
 sprintermatch
+sprintermeister
 spruchgebühr
 staatsdepartements
 staatsvertragsreferendum
@@ -526,6 +536,7 @@ stoßgesichert
 strafamtsgericht
 strafbescheides
 straßburgerstraße
+sturmwagen
 submissionswege
 südwestdeutsch
 superfestungen
@@ -562,6 +573,7 @@ traubenverwertung
 trinkerfürsorgestellen
 trompeterrekruten
 truppenbestände
+trustvaloren
 übernahmsofferten
 überzeitarbeit
 umadressierung
@@ -609,12 +621,14 @@ viertelfetter
 vollmachtenbericht
 vollmachtenbeschlüsse
 vollmachtenbeschlusses
+vollmachtenkommissionen
 vollzähliges
 voranschlage
 voranschlagssumme
 voranzeigen
 vorgärtchen
 vorkriegspreisen
+vorkriegsqualität
 vormittagssitzung
 vormonatsstand
 vorunterrichtes
@@ -624,6 +638,7 @@ währungsausgleichsfonds
 warenindex
 wechselcoupons
 wehraufwendungen
+wehrkleid
 wehrmännerunterstützung
 wehrmannes
 wehrmannsfamilien
