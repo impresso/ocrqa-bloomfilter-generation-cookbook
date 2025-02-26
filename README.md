@@ -4,6 +4,9 @@ This project aims to create efficient and accurate bloom filter dictionaries for
 languages to support OCR quality assessment by looking at known/unknown words.
 The dictionaries are built using word lists and frequency data derived from Wikipedia.
 
+This repository also contains functionality to manually curate word lists from processed
+data in a simple keyboard terminal interface.
+
 ## Metadata and Structure
 
 The dictionaries include the following metadata:
@@ -82,7 +85,9 @@ ocr-qa-lex-generation/
 ### Building Bloom Filters
 
 ```sh
-make all-blooms
+pipenv shell
+make en-bloom # create a bloom filter for English
+make all-blooms # create bloom filters for all languages as defined in the Makefile
 ```
 
 ## Contributing
