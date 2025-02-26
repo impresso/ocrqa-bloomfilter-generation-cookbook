@@ -8,7 +8,7 @@ config.local.mk
 *.ear
 unknown_words.json
 
-
+*__local.ipynb
 .java-version
 .aws/config
 .aws/credentials
