@@ -36,16 +36,8 @@ CONFIG_LOCAL_MAKE ?= config.local.mk
 
 # Load local config if it exists (ignore silently if it does not exists)
 -include $(CONFIG_LOCAL_MAKE)
-
-
-# now we can show the content of the local config
   $(call log.debug, CONFIG_LOCAL_MAKE)
 
-# Set the logging level: DEBUG, INFO, WARNING, ERROR
-LOGGING_LEVEL ?= INFO
-
-include cookbook/setup.mk
-include cookbook/setup_python.mk
 # help: Show this help message
 # This is a double colon target, all relevant targets should add their own help after
 # the target definition
@@ -59,6 +51,7 @@ help::
 PHONY_TARGETS += help
 
 
+include cookbook/setup.mk
 include cookbook/setup_python.mk
 
 
