@@ -54,40 +54,6 @@ ocr-qa-lex-generation/
 └── unclear_words.txt         # Words needing curation
 ```
 
-## Submodules
-
-This repository uses Git submodules for dependencies and external resources.
-
-### Managing Submodules
-
-After cloning the repository:
-
-```sh
-git submodule update --init
-```
-
-To update submodules:
-
-```sh
-git submodule update --remote
-```
-
-To add a new submodule:
-
-```sh
-git submodule add <repository-url> <path>
-```
-
-To remove a submodule:
-
-1. Remove the entry from `.gitmodules`
-2. Remove the submodule directory
-3. Run:
-   ```sh
-   git rm --cached <path>
-   rm -rf .git/modules/<path>
-   ```
-
 ## Installation
 
 1. Install system requirements:
@@ -117,12 +83,6 @@ To remove a submodule:
 
 ```sh
 make all-blooms
-```
-
-To run tests:
-
-```sh
-make test
 ```
 
 ## Contributing
