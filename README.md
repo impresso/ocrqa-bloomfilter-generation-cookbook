@@ -1,66 +1,112 @@
 # Bloom Word Unigram Filter Dictionary Generation
 
-This project builds bloom filter dictionaries that include the following metadata:
+This project aims to create efficient and accurate bloom filter dictionaries for various
+languages to support OCR quality assessment by looking at known/unknown words.
+The dictionaries are built using word lists and frequency data derived from Wikipedia.
 
-- **Version:** A specific version identifier.
-- **Language:** The language the dictionary is built for.
-- **Model Name:** A short identifier (e.g., "wp" for Wikipedia).
-- **False Positive Probability:** The target probability for false positive bloom filter hits.
+## Metadata and Structure
 
-The dictionaries are initially built in the `BUILD_DIR`. After building, they are copied
-into a submodule that serves as a HuggingFace model repository. This setup ensures a
-modular workflow that separates the build artifacts from the versioned model repository.
+The dictionaries include the following metadata:
 
-The repository also contains files that come from manual curation of word lists. In
-order to prevent repeated manual curation of the same words, they are stored, even if
-nothing is decided on them.
+- **Version:** The current version is `1.0.5`.
+- **Language:** Supported languages include English (`en`), French (`fr`), and German (`de`).
+- **Model Name:** `ocr-qa` is the model identifier.
+- **False Positive Probability:** The target probability is set to `0.01`.
 
-## File Types in the Repository
+A concrete file path example for a bloom filter dictionary is
+`build.d/fp_prob_0.01/ocrqa-wp_v1.0.5-en.bloom`.
+The log file of the bloom filer generation process contains more details and can be found at
+`build.d/fp_prob_0.01/ocrqa-wp_v1.0.5-en.log`.
+
+The dictionaries are initially built in the `build.d/` directory via make and then copied
+into a submodule that serves as a HuggingFace model repository.
+
+## File Types
 
 - All lexicon files are stored under `lex/<language>/`.
-- All `*.txt` files are in UTF-8 format in NFKC normalization in lowercase.
-- All `*.freq.tsv` files are two columns (first frequency, second word) separated by a tab.
+- All files are in UTF-8 format with NFKC normalization in lowercase.
 
-There are three types of files that are used to generate the bloom filters:
+Types of files used to generate the bloom filters:
 
-- `*.rw.txt`: Text files with one word per line. These files are used to generate the
-  bloom filters. The words are expected to be in lowercase.
-- `*.nw.txt`: Text files with one word per line. These files contain words that should
-  **never** be added to the bloom filter, even if they appear in other `*.rw.txt` files.
-  The words are expected to be in lowercase.
-- `*.freq.tsv`: Tab-separated files with two columns. The first column is the frequency
-  of the word, and the second column is the word itself. These files are used to generate
-  the bloom filters. The words will be converted to lowercase and normalized further
-  during bloom filter creation.
-- `unclear_words.txt`: Text files with one word per line. These files contain words that
-  are unclear and need manual curation. The words are expected to be in lowercase. They
-  are used to prevent repeated manual curation of the same words.
+- `*.rw.txt`: Words to include in the bloom filter (one per line).
+- `*.nw.txt`: Words to exclude from the bloom filter (one per line).
+- `*.freq.tsv`: Tab-separated frequency data (frequency, word).
+- `unclear_words.txt`: Words needing manual curation.
+- `*.bloom`: Generated bloom filter binary files.
 
-- `*.bloom`: Binary files that store the generated bloom filters.
+## Directory Structure
 
-## Prerequisites
+```
+ocr-qa-lex-generation/
+├── build.d/                  # Directory for bloom filters build artifacts (not tracked)
+├── lib/                      # CLI scripts and Python modules
+├── lex/                      # Lexicon files
+│   ├── en/                   # English language
+│   ├── fr/                   # French language
+│   └── de/                   # German language
+├── cookbook/                 # Submodule with make build recipes
+├── cookbook-repo-addons/     # Project-specific make recipes
+├── Makefile                  # Project build file
+├── Pipfile                   # Python dependency management
+├── Pipfile.lock              # Exact dependency versions
+├── README.md                 # This file
+├── requirements.txt          # Python requirements
+└── unclear_words.txt         # Words needing curation
+```
 
-- Python 3.x
-- Make
-- Git
+## Submodules
+
+This repository uses Git submodules for dependencies and external resources.
+
+### Managing Submodules
+
+After cloning the repository:
+
+```sh
+git submodule update --init
+```
+
+To update submodules:
+
+```sh
+git submodule update --remote
+```
+
+To add a new submodule:
+
+```sh
+git submodule add <repository-url> <path>
+```
+
+To remove a submodule:
+
+1. Remove the entry from `.gitmodules`
+2. Remove the submodule directory
+3. Run:
+   ```sh
+   git rm --cached <path>
+   rm -rf .git/modules/<path>
+   ```
 
 ## Installation
 
-0. Install the required system packages:
+1. Install system requirements:
 
    ```sh
    sudo apt install git git-lfs make
+   git lfs install
    ```
 
-1. Clone the repository:
+2. Clone the repository:
 
    ```sh
    git clone --recursive https://github.com/impresso/ocr-qa-lex-generation.git
    cd ocr-qa-lex-generation
+   git submodule update --init
+   git lfs pull
    ```
 
-2. Install the required Python packages:
-
+3. Install Python packages:
    ```sh
    PIPENV_VENV_IN_PROJECT=enabled make setup
    ```
@@ -69,8 +115,36 @@ There are three types of files that are used to generate the bloom filters:
 
 ### Building Bloom Filters
 
-To build the bloom filters, run:
-
 ```sh
 make all-blooms
 ```
+
+To run tests:
+
+```sh
+make test
+```
+
+## Contributing
+
+1. Fork the repository on GitHub.
+2. Clone your fork:
+   ```sh
+   git clone https://github.com/your-username/ocr-qa-lex-generation.git
+   cd ocr-qa-lex-generation
+   ```
+3. Create a feature branch:
+   ```sh
+   git checkout -b feature-or-bugfix-name
+   ```
+4. Make and commit changes:
+   ```sh
+   git commit -am "Description of the feature or fix"
+   ```
+5. Push to your fork:
+   ```sh
+   git push origin feature-or-bugfix-name
+   ```
+6. Open a pull request and describe your changes.
+
+Thank you for your contributions!
