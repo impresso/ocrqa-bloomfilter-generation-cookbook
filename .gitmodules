@@ -1,9 +1,11 @@
 [submodule "OCR-quality-assessment-unigram"]
 	path = OCR-quality-assessment-unigram
 	url = git@hf.co:impresso-project/OCR-quality-assessment-unigram
+	branch = main
 [submodule "cookbook"]
 	path = cookbook
 	url = git@github.com:impresso/impresso-make-cookbook.git
+	branch = main
 [submodule "impresso-ocr-qa-unigram"]
 	path = impresso-ocr-qa-unigram
 	url = git@github.com:impresso/impresso-ocr-qa-unigram.git
