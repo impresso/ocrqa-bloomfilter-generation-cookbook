@@ -32976,6 +32976,7 @@ erogenes
 erogenitéit
 eröm
 erömhoilen
+erong
 erönneren
 erönnerlech
 erönnerok
@@ -49871,6 +49872,7 @@ gewierzt
 gewierztes
 gewierzverkeefer
 gewiescht
+gewiéscht
 gewièscht
 gewieschtes
 gewiessels
@@ -50755,6 +50757,7 @@ glaziologesch
 glaziologesches
 glaz
 glazlou
+glech
 glecht
 glécht
 gléck
@@ -74326,6 +74329,7 @@ krap
 krapierjer
 kraz
 krazblumm
+kre
 kré
 kreateur
 kreationismus
@@ -86046,6 +86050,7 @@ millimeter
 millimetergenee
 millimetergeneeës
 millimeterpabeier
+millio
 millionär
 millionären
 millioun
@@ -120509,6 +120514,7 @@ secrétaire
 secteur
 secteuriwwergräifend
 secteuriwwergräifendes
+sectio
 securiséieren
 securiséiertes
 securitéit
@@ -125157,6 +125163,7 @@ sri-lankesch
 sri-lankesches
 ss
 ssd
+ssen
 ssl
 st.
 stä
@@ -152049,6 +152056,7 @@ zwiwwellook
 zwiwwelpolver
 zwiwwelrank
 zwiwwelsteen
+zwo
 zwöschen
 zwöss
 zwössen

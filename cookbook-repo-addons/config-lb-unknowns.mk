@@ -3,7 +3,7 @@
 # CONFIG_LOCAL_MAKE=cookbook-repo-addons/config-lb-unknowns.mk make extract-lb triage-lb
 # CONFIG_LOCAL_MAKE=cookbook-repo-addons/config-fr-unknowns.mk NEWSPAPER=EXP make extract-fr triage-fr
 
-NEWSPAPER ?= dunion
+NEWSPAPER ?= dunioun
 LANGUAGE ?= lb
 EXTRACT_LANGUAGE ?= lb
 S3_BUCKET_OCRQA ?= 40-processed-data-sandbox
