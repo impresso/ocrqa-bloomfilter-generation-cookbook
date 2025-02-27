@@ -89,7 +89,9 @@ fr_LEX_FILES += lex/fr/frwiki.unigram.freq.tsv.bz2
 
 en_LEX_FILES += lex/en/modern_spelling.rw.txt
 
-lb_LEX_FILES += lex/lb/lbwiki.unigram.freq.tsv.bz2 lex/lb/modern_spelling.rw.txt lex/lb/wortschatz.freq.tsv.bz2
+lb_LEX_FILES += lex/lb/lbwiki.unigram.freq.tsv.bz2  lex/lb/wortschatz.freq.tsv.bz2
+lb_LEX_FILES += lex/lb/modern_spelling.rw.txt  lex/lb/old_spelling.rw.txt
+lb_LEX_FILES += lex/lb/ocr_errors.nw.txt lex/lb/realword_ocr_errors.nw.txt
 
 # Path to the built Bloom filter dictionary file
 BLOOM_FILTER_FILE := $(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
