@@ -50,9 +50,8 @@ import argparse
 import collections
 import json
 import logging
-from typing import Dict, Any, Optional, Sequence, Set, List
+from typing import Dict, Any, Optional, Sequence, Set
 
-import unicodedata
 from smart_open import open as smart_open
 from pybloomfilter import BloomFilter
 import sys
@@ -101,6 +100,7 @@ class BloomFilterProcessor(object):
         log_file: Optional[str] = None,
         min_frequency: int = 2,
         single_char_min_frequency: int = 20,
+        git_version: Optional[str] = None,
     ) -> None:
         self.input_files = input_files
         self.bloom_path = bloom_path
@@ -114,8 +114,11 @@ class BloomFilterProcessor(object):
         self.log_file = log_file
         self.min_frequency = min_frequency
         self.single_char_min_frequency = single_char_min_frequency
+        self.git_version = git_version
         self.stats = collections.defaultdict(int)
         self.setup_logging()
+        if self.git_version:
+            logging.info(f"Git version: {self.git_version}")
 
     def setup_logging(self) -> None:
         """Configure logging with stream and optional file handlers."""
@@ -381,6 +384,11 @@ def parse_arguments(args: Optional[Sequence[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="Test the bloom filter against excluded and known words",
     )
+    parser.add_argument(
+        "--git-version",
+        type=str,
+        help="Git version information to record in the log file",
+    )
     return parser.parse_args(args)
 
 
@@ -421,6 +429,7 @@ def main(args: Optional[Sequence[str]] = None) -> None:
         log_file=options.log_file,
         min_frequency=options.min_frequency,
         single_char_min_frequency=options.single_char_min_frequency,
+        git_version=options.git_version,
     )
     logging.info(options)
     processor.run()
