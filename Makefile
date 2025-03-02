@@ -78,7 +78,7 @@ de_LEX_FILES += lex/de/realword_ocr_errors.nw.txt lex/de/ocr_errors.nw.txt
 de_LEX_FILES += lex/de/old_spelling.rw.txt lex/de/modern_spelling.rw.txt
 # other files
 de_LEX_FILES += lex/de/dewiki.unigram.freq.tsv.bz2
-
+de_MIN_FREQUENCY ?= 3
 
 # interactive curation files
 fr_LEX_FILES += lex/fr/realword_ocr_errors.nw.txt lex/fr/ocr_errors.nw.txt
@@ -87,7 +87,11 @@ fr_LEX_FILES += lex/fr/old_spelling.rw.txt lex/fr/modern_spelling.rw.txt
 fr_LEX_FILES += lex/fr/morph.rw.txt.bz2 lex/fr/single_char.rw.txt.bz2 
 fr_LEX_FILES += lex/fr/frwiki.unigram.freq.tsv.bz2
 
-en_LEX_FILES += lex/en/modern_spelling.rw.txt
+fr_MIN_FREQUENCY ?= 2
+
+en_LEX_FILES += lex/en/modern_spelling.rw.txt lex/en/enwiki.unigram.freq.tsv.bz2
+
+en_MIN_FREQUENCY ?= 5
 
 lb_LEX_FILES += lex/lb/lbwiki.unigram.freq.tsv.bz2  lex/lb/wortschatz.freq.tsv.bz2
 lb_LEX_FILES += lex/lb/modern_spelling.rw.txt  lex/lb/old_spelling.rw.txt
@@ -104,7 +108,7 @@ BLOOM_FILTER_FILE := $(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)
 # Actual build rule for the Bloom filter
 $(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-%.bloom:
 	mkdir -p $(@D) && \
-	python3 lib/ocrqa_create_bloom_filter.py --git-version $(GIT_VERSION) -p $(FP_PROB) --diagnose-bloom -o $@ --min-frequency $(MIN_FREQUENCY) -l $@.log  $(value $*_LEX_FILES)
+	python3 lib/ocrqa_create_bloom_filter.py --git-version $(GIT_VERSION) -p $(FP_PROB) --diagnose-bloom -o $@ --min-frequency $(value $*_MIN_FREQUENCY)  -l $@.log  $(value $*_LEX_FILES)
 		 
 
 all-blooms:
