@@ -105,7 +105,10 @@ class BloomFilterProcessor:
         log_level: str = "INFO",
         log_file: Optional[str] = None,
         min_frequency: int = 2,
-        single_char_min_frequency: int = 20,
+        single_char_min_frequency: int = 500,
+        frequency_threshold_mode: str = "adaptive",
+        adaptive_base_freq: float = 500.0,
+        adaptive_exponent: float = 2.0,
         git_version: Optional[str] = None,
         diagnose_bloom: bool = False,
     ) -> None:
@@ -121,9 +124,12 @@ class BloomFilterProcessor:
         self.log_file = log_file
         self.min_frequency = min_frequency
         self.single_char_min_frequency = single_char_min_frequency
+        self.frequency_threshold_mode = frequency_threshold_mode
+        self.adaptive_base_freq = adaptive_base_freq
+        self.adaptive_exponent = adaptive_exponent
         self.git_version = git_version
         self.diagnose_bloom = diagnose_bloom
-        self.stats = collections.defaultdict(int)
+        self.stats: Dict[str, int] = collections.defaultdict(int)
 
         # Configure the module-specific logger
         setup_logging(self.log_level, self.log_file, logger=log)
@@ -134,6 +140,62 @@ class BloomFilterProcessor:
 
         if self.git_version:
             log.info(f"Git version: {self.git_version}")
+
+        log.info(f"Frequency threshold mode: {self.frequency_threshold_mode}")
+        if self.frequency_threshold_mode == "adaptive":
+            log.info(
+                f"Adaptive parameters: base_freq={self.adaptive_base_freq},"
+                f" exponent={self.adaptive_exponent}, min={self.min_frequency}"
+            )
+
+    def get_frequency_threshold(self, word_length: int) -> int:
+        """
+        Calculate the minimum frequency threshold for a word based on its length.
+
+        Implements an adaptive threshold based on linguistic principles:
+        - Shorter words require higher frequency (more common, but OCR errors likely)
+        - Longer words require lower frequency (less common, OCR errors unlikely)
+        - Uses power-law decay: threshold = max(min_freq, base_freq / length^exponent)
+
+        Args:
+            word_length (int): Length of the word in characters
+
+        Returns:
+            int: Minimum frequency threshold for this word length
+
+        Examples:
+            With defaults for Wikipedia-size corpora
+            (base_freq=500, exponent=2.0, min_freq=2):
+            - Length 1: threshold = 500
+            - Length 2: threshold = 125
+            - Length 3: threshold = 55
+            - Length 4: threshold = 31
+            - Length 5: threshold = 20
+            - Length 6: threshold = 13
+            - Length 7: threshold = 10
+            - Length 8: threshold = 7
+            - Length 9: threshold = 6
+            - Length 10: threshold = 5
+            - Length 11: threshold = 4
+            - Length 12: threshold = 3
+            - Length 15+: threshold = 2
+        """
+        if self.frequency_threshold_mode == "legacy":
+            # Original binary approach
+            if word_length == 1:
+                return self.single_char_min_frequency
+            else:
+                return self.min_frequency
+        elif self.frequency_threshold_mode == "adaptive":
+            # Power-law decay: threshold decreases with word length
+            if word_length <= 0:
+                return self.single_char_min_frequency
+            threshold = self.adaptive_base_freq / (word_length**self.adaptive_exponent)
+            return max(self.min_frequency, int(threshold))
+        else:
+            raise ValueError(
+                f"Unknown frequency threshold mode: {self.frequency_threshold_mode}"
+            )
 
     def process_frequency_file(self, path: str) -> None:
         """Process a frequency file and update the word set accordingly."""
@@ -150,19 +212,20 @@ class BloomFilterProcessor:
                     self.stats["freq_words_read"] += 1
 
                     if len(parts) == 2 and parts[0].isdigit():
-                        word_len = len(parts[1])
-                        if word_len > 1:
-                            if int(parts[0]) < self.min_frequency:
-                                self.stats["freq_words_filtered"] += 1
-                                tokens = subtokens(parts[1])
-                                self.low_freq_excluded.update(tokens)
-                                continue
-                        else:
-                            if int(parts[0]) < self.single_char_min_frequency:
-                                self.stats["single_char_words_filtered"] += 1
-                                self.low_freq_excluded.add(parts[1])
-                                continue
                         word = parts[1]
+                        word_len = len(word)
+                        freq_count = int(parts[0])
+                        threshold = self.get_frequency_threshold(word_len)
+
+                        if freq_count < threshold:
+                            if word_len == 1:
+                                self.stats["single_char_words_filtered"] += 1
+                            else:
+                                self.stats["freq_words_filtered"] += 1
+                            tokens = subtokens(word)
+                            self.low_freq_excluded.update(tokens)
+                            continue
+
                         self.stats["words_accepted"] += 1
                     else:
                         log.warning(
@@ -251,7 +314,8 @@ class BloomFilterProcessor:
             if not self.input_files:
                 raise ValueError("No input files provided.")
 
-            # Sort input files by checking effective filename (strip .gz or .bz2 suffix if needed)
+            # Sort input files: process .nw.txt files first
+            # (strip .gz or .bz2 suffix if needed for checking)
             sorted_files = sorted(
                 self.input_files,
                 key=lambda f: 0 if get_effective_filename(f).endswith(".nw.txt") else 1,
@@ -401,13 +465,56 @@ def parse_arguments(args: Optional[List[str]] = None) -> argparse.Namespace:
         "--min-frequency",
         type=int,
         default=2,
-        help="Minimum frequency count to include an item (default: %(default)s)",
+        help=(
+            "Minimum frequency count floor for very long words"
+            " (default: %(default)s, decays to this for 15+ char words)"
+        ),
     )
     parser.add_argument(
         "--single-char-min-frequency",
         type=int,
-        default=20,
-        help="Minimum frequency count to include an item (default: %(default)s)",
+        default=500,
+        help=(
+            "Minimum frequency for single-char words in legacy mode"
+            " (default: %(default)s for Wikipedia-size corpora)"
+        ),
+    )
+    parser.add_argument(
+        "--frequency-threshold-mode",
+        type=str,
+        default="adaptive",
+        choices=["adaptive", "legacy"],
+        help=(
+            "Frequency threshold mode: 'adaptive' uses length-based power-law decay,"
+            " 'legacy' uses binary single-char vs multi-char (default: %(default)s)"
+        ),
+    )
+    parser.add_argument(
+        "--adaptive-base-freq",
+        type=float,
+        default=500.0,
+        help=(
+            "Base frequency for adaptive mode power-law calculation"
+            " (default: %(default)s for Wikipedia-size corpora)"
+        ),
+    )
+    parser.add_argument(
+        "--adaptive-exponent",
+        type=float,
+        default=2.0,
+        help=(
+            "Exponent for adaptive mode power-law decay; higher values = steeper"
+            " decay (default: %(default)s, quadratic decay)"
+        ),
+    )
+    parser.add_argument(
+        "--adaptive-exponent",
+        type=float,
+        default=1.5,
+        help=(
+            "Exponent for adaptive mode power-law decay; higher values = steeper"
+            " decay (default: %(default)s)"
+        ),
     )
     parser.add_argument(
         "--diagnose-bloom",
@@ -459,6 +566,9 @@ def main(args: Optional[List[str]] = None) -> None:
         log_file=options.log_file,
         min_frequency=options.min_frequency,
         single_char_min_frequency=options.single_char_min_frequency,
+        frequency_threshold_mode=options.frequency_threshold_mode,
+        adaptive_base_freq=options.adaptive_base_freq,
+        adaptive_exponent=options.adaptive_exponent,
         git_version=options.git_version,
         diagnose_bloom=options.diagnose_bloom,
     )
