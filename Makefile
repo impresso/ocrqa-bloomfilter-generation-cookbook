@@ -190,6 +190,9 @@ sort-lexicons: decompress-lexicons
 	for f in $(shell ls lex/*/*.rw.txt ) ; do \
 		sort -u "$$f" > "$$f".tmp && mv $$f.tmp $$f; \
 	done
+help::
+	@echo "sort-lexicons"
+	@echo "    Sort and remove duplicates from all .rw.txt lexicon files."
 
 .PHONY: compress-lexicons
 help::

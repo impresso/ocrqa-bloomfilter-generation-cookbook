@@ -1,0 +1,7 @@
+## single characters that are frequent in this language as single-character tokens
+à
+d
+l
+n
+s
+y
