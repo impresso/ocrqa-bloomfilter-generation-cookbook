@@ -151982,8 +151982,6 @@ zweter
 zwêter
 zwêwiessech
 zwêzöllech
-zwek
-zwekelchen
 zwêšpännech
 zwêšpötz
 zwêšpötzech
@@ -152098,4 +152096,3 @@ zytolog
 zytologesch
 zytologesches
 zytologie
-﻿2-d
