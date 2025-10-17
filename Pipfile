@@ -10,7 +10,7 @@ pybloomfiltermmap3 = "*"
 jsonlines = "*"
 huggingface_hub = "*"
 boto3 = "==1.35.95"
-
+impresso-cookbook = {file = "cookbook/lib", editable = true}
 [dev-packages]
 jupyter = "*"
 ipykernel = "*"

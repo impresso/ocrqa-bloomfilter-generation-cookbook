@@ -5,7 +5,7 @@ MAX_ANNOTATIONS ?= 20
 extract-$(EXTRACT_LANGUAGE):
 	mkdir -p $(BUILD_DIR)/triage-$(EXTRACT_LANGUAGE) && \
 	python lib/extract_unknown_words.py \
-	--s3-prefix s3://40-processed-data-sandbox/ocrqalexicon/ocrqalexicon-ocrqa-wp_v1.0.5_v1-0-0/$(NEWSPAPER)/ \
+	--s3-prefix s3://40-processed-data-sandbox/ocrqalexicon/ocrqalexicon-ocrqa-wp_v1.0.5_v1-0-0/$(NEWSPAPER) \
 	-e $(BUILD_DIR)/triage-$(EXTRACT_LANGUAGE)/$(NEWSPAPER).txt \
 	-t $(BUILD_DIR)/triage-$(EXTRACT_LANGUAGE)/$(NEWSPAPER).tsv \
 	-l $(EXTRACT_LANGUAGE)
