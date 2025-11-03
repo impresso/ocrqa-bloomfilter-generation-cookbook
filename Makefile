@@ -73,9 +73,15 @@ include cookbook/setup_python.mk
 LANGUAGE_LIST ?= de fr en 
   $(call log.info, LANGUAGE_LIST)
 
-# Version number for the Bloom filter model
-VERSION           ?= 1.0.5
+# Version number for the Bloom filter model (for naming/versioning the output)
+VERSION           ?= 2.0.0
   $(call log.info, VERSION)
+
+# Normalization version for the Bloom filter (v1 or v2 normalization rules)
+# v1: all punctuation becomes spaces
+# v2: OCR artifacts isolated as separate tokens (default)
+NORMALIZATION_VERSION ?= 2.0.0
+  $(call log.info, NORMALIZATION_VERSION)
 
 # Default language for single-language operations
 LANGUAGE          ?= de
@@ -93,9 +99,33 @@ MODEL_SHORT_NAME  := wp
 FP_PROB           := 0.00001
   $(call log.info, FP_PROB)
 
-# Default minimum frequency threshold for including words
+# Default minimum frequency threshold for including words (floor for long words)
 MIN_FREQUENCY     ?= 2
   $(call log.info, MIN_FREQUENCY)
+
+# Adaptive frequency threshold mode: 'adaptive' (default) or 'legacy'
+# Adaptive mode uses word-length-based power-law decay for thresholds
+# Legacy mode uses binary threshold (single-char vs multi-char)
+FREQ_THRESHOLD_MODE ?= adaptive
+  $(call log.info, FREQ_THRESHOLD_MODE)
+
+# Adaptive mode: base frequency for power-law calculation
+# Default 500 is optimized for Wikipedia-scale corpora (100M+ tokens)
+# Use lower values (50-200) for smaller corpora
+ADAPTIVE_BASE_FREQ ?= 500
+  $(call log.info, ADAPTIVE_BASE_FREQ)
+
+# Adaptive mode: exponent for power-law decay
+# Default 2.0 provides quadratic decay: threshold = base_freq / length^exponent
+# Higher values = steeper decay (more aggressive filtering)
+# Common values: 1.5 (gentle), 2.0 (balanced), 2.5 (aggressive)
+ADAPTIVE_EXPONENT ?= 2.0
+  $(call log.info, ADAPTIVE_EXPONENT)
+
+# Legacy mode: minimum frequency for single-character words
+# Only used when FREQ_THRESHOLD_MODE=legacy
+SINGLE_CHAR_MIN_FREQUENCY ?= 500
+  $(call log.info, SINGLE_CHAR_MIN_FREQUENCY)
 
 # MODEL_ID = TASK [ "_" SUBTASK ] "-" MODEL_SPECIFITY [ "_" MODEL_VERSION ] "-" LANG  ;
 
@@ -115,32 +145,52 @@ de_LEX_FILES += lex/de/realword_ocr_errors.nw.txt lex/de/ocr_errors.nw.txt
 de_LEX_FILES += lex/de/old_spelling.rw.txt lex/de/modern_spelling.rw.txt
 # other files
 de_LEX_FILES += lex/de/dewiki.unigram.freq.tsv.bz2
-de_MIN_FREQUENCY ?= 3
+de_MIN_FREQUENCY ?= 2
+de_ADAPTIVE_BASE_FREQ ?= 2500.0
+de_ADAPTIVE_EXPONENT ?= 2.0
   $(call log.info, de_LEX_FILES)
   $(call log.info, de_MIN_FREQUENCY)
+  $(call log.info, de_ADAPTIVE_BASE_FREQ)
+  $(call log.info, de_ADAPTIVE_EXPONENT)
 
 # French lexicon files
 # interactive curation files
 fr_LEX_FILES += lex/fr/realword_ocr_errors.nw.txt lex/fr/ocr_errors.nw.txt
 fr_LEX_FILES += lex/fr/old_spelling.rw.txt lex/fr/modern_spelling.rw.txt
 # other files
-fr_LEX_FILES += lex/fr/morph.rw.txt.bz2 lex/fr/single_char.rw.txt.bz2 
+fr_LEX_FILES += lex/fr/morph.rw.txt lex/fr/single_char.rw.txt 
 fr_LEX_FILES += lex/fr/frwiki.unigram.freq.tsv.bz2
 fr_MIN_FREQUENCY ?= 2
+fr_ADAPTIVE_BASE_FREQ ?= 2500.0
+fr_ADAPTIVE_EXPONENT ?= 2.0
   $(call log.info, fr_LEX_FILES)
   $(call log.info, fr_MIN_FREQUENCY)
+  $(call log.info, fr_ADAPTIVE_BASE_FREQ)
+  $(call log.info, fr_ADAPTIVE_EXPONENT)
 
 # English lexicon files
 en_LEX_FILES += lex/en/modern_spelling.rw.txt lex/en/enwiki.unigram.freq.tsv.bz2
-en_MIN_FREQUENCY ?= 5
+en_MIN_FREQUENCY ?= 2
+en_ADAPTIVE_BASE_FREQ ?= 2500.0
+en_ADAPTIVE_EXPONENT ?= 2.0
   $(call log.info, en_LEX_FILES)
   $(call log.info, en_MIN_FREQUENCY)
+  $(call log.info, en_ADAPTIVE_BASE_FREQ)
+  $(call log.info, en_ADAPTIVE_EXPONENT)
 
 # Luxembourgish lexicon files
 lb_LEX_FILES += lex/lb/lbwiki.unigram.freq.tsv.bz2  lex/lb/wortschatz.freq.tsv.bz2
 lb_LEX_FILES += lex/lb/modern_spelling.rw.txt  lex/lb/old_spelling.rw.txt
 lb_LEX_FILES += lex/lb/ocr_errors.nw.txt lex/lb/realword_ocr_errors.nw.txt
+lb_MIN_FREQUENCY ?= 2
+lb_ADAPTIVE_BASE_FREQ ?= 500.0
+lb_ADAPTIVE_EXPONENT ?= 2.0
+lb_LANGUAGE_CODE := lb
   $(call log.info, lb_LEX_FILES)
+  $(call log.info, lb_MIN_FREQUENCY)
+  $(call log.info, lb_ADAPTIVE_BASE_FREQ)
+  $(call log.info, lb_ADAPTIVE_EXPONENT)
+  $(call log.info, lb_LANGUAGE_CODE)
 
 # Path to the built Bloom filter dictionary file
 BLOOM_FILTER_FILE := $(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
@@ -168,8 +218,16 @@ $(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-%.bloom:
 		-p $(FP_PROB) \
 		--diagnose-bloom \
 		-o $@ \
-		--min-frequency $(value $*_MIN_FREQUENCY) \
+		--version $(NORMALIZATION_VERSION) \
+		$(if $(value $*_LANGUAGE_CODE),--language $(value $*_LANGUAGE_CODE)) \
+		--frequency-threshold-mode $(FREQ_THRESHOLD_MODE) \
+		--min-frequency $(or $(value $*_MIN_FREQUENCY),$(MIN_FREQUENCY)) \
+		--adaptive-base-freq $(or $(value $*_ADAPTIVE_BASE_FREQ),$(ADAPTIVE_BASE_FREQ)) \
+		--adaptive-exponent $(or $(value $*_ADAPTIVE_EXPONENT),$(ADAPTIVE_EXPONENT)) \
+		--single-char-min-frequency $(SINGLE_CHAR_MIN_FREQUENCY) \
 		--log-file $@.log  \
+		--log-level $(LOGGING_LEVEL) \
+		--log-lexicon $@.lexicon.txt \
 		$(value $*_LEX_FILES)
 
 # Build Bloom filters for all configured languages
@@ -195,7 +253,7 @@ HF_MODEL_DIR      := OCR-quality-assessment-unigram
 .PHONY: copy-bloom
 copy-bloom:
 	@echo "Copying Bloom filter from $(BLOOM_FILTER_FILE) to $(HF_MODEL_DIR)/"
-	cp -a $(BLOOM_FILTER_FILE) $(BLOOM_FILTER_FILE).log $(HF_MODEL_DIR)
+	cp -a $(BLOOM_FILTER_FILE) $(BLOOM_FILTER_FILE).log $(BLOOM_FILTER_FILE).json $(HF_MODEL_DIR)
 
 help::
 	@echo "  copy-bloom      Copy Bloom filter to HuggingFace model directory (set LANGUAGE=xx)"
@@ -270,37 +328,112 @@ help::
 # Decompress lexicon files for processing
 .PHONY: decompress-lexicons
 decompress-lexicons:
-	bunzip2 lex/*/*.txt.bz2 lex/*/*.tsv.bz2
+	bunzip2 lex/*/*.tsv.bz2 || true
 
 help::
 	@echo "  decompress-lexicons Decompress lexicon files compressed with bzip2"
 
 # Sort and remove duplicates from real word (.rw.txt) lexicon files
 .PHONY: sort-lexicons
-sort-lexicons: decompress-lexicons
+sort-lexicons: 
 	for f in $(shell ls lex/*/*.rw.txt 2>/dev/null || true) ; do \
 		echo "Sorting and deduplicating: $$f" ; \
 		sort -u "$$f" > "$$f".tmp && mv "$$f".tmp "$$f" ; \
 	done
+	
 
 help::
 	@echo "  sort-lexicons   Sort and remove duplicates from all .rw.txt lexicon files"
+
+###############################################################################
+# TESTING TARGETS
+###############################################################################
+
+# Run all tests
+.PHONY: test
+test:
+	pipenv run pytest tests/ -v
+
+help::
+	@echo "  test            Run all tests"
+
+# Run tests with coverage report
+.PHONY: test-cov
+test-cov:
+	pipenv run pytest tests/ -v --cov=lib --cov-report=html --cov-report=term
+
+help::
+	@echo "  test-cov        Run tests with coverage report"
+
+# Run only unit tests (fast)
+.PHONY: test-unit
+test-unit:
+	pipenv run pytest tests/ -v -m "unit"
+
+help::
+	@echo "  test-unit       Run only unit tests (fast)"
+
+# Run linting checks
+.PHONY: lint
+lint:
+	pipenv run flake8 lib/ tests/ --max-line-length=88 --extend-ignore=E203,W503
+
+help::
+	@echo "  lint            Run linting checks with flake8"
+
+# Run type checking
+.PHONY: type-check
+type-check:
+	pipenv run mypy lib/ --ignore-missing-imports
+
+help::
+	@echo "  type-check      Run type checking with mypy"
+
+# Run all quality checks (tests, lint, type-check)
+.PHONY: qa
+qa: test lint type-check
+	@echo "All quality checks passed!"
+
+help::
+	@echo "  qa              Run all quality checks (tests, lint, type-check)"
 
 help::
 	@echo ""
 	@echo "Variables:"
 	@echo "  LANGUAGE_LIST   Languages to process (default: $(LANGUAGE_LIST))"
 	@echo "  LANGUAGE        Single language for operations (default: $(LANGUAGE))"
-	@echo "  VERSION         Bloom filter version (default: $(VERSION))"
+	@echo "  VERSION         Bloom filter output version (default: $(VERSION))"
+	@echo "  NORMALIZATION_VERSION Normalization rules version (default: $(NORMALIZATION_VERSION))"
+	@echo "                        v1: all punctuation becomes spaces"
+	@echo "                        v2: OCR artifacts isolated as separate tokens"
 	@echo "  FP_PROB         False positive probability (default: $(FP_PROB))"
-	@echo "  MIN_FREQUENCY   Minimum word frequency threshold (default: $(MIN_FREQUENCY))"
+	@echo ""
+	@echo "Adaptive Frequency Threshold Variables (v1.2 - Wikipedia-scale defaults):"
+	@echo "  FREQ_THRESHOLD_MODE        Mode: 'adaptive' or 'legacy' (default: $(FREQ_THRESHOLD_MODE))"
+	@echo "  MIN_FREQUENCY              Floor threshold for long words (default: $(MIN_FREQUENCY))"
+	@echo "  ADAPTIVE_BASE_FREQ         Base freq for power-law (default: $(ADAPTIVE_BASE_FREQ))"
+	@echo "  ADAPTIVE_EXPONENT          Decay exponent (default: $(ADAPTIVE_EXPONENT), quadratic)"
+	@echo "  SINGLE_CHAR_MIN_FREQUENCY  Legacy mode single-char threshold (default: $(SINGLE_CHAR_MIN_FREQUENCY))"
+	@echo ""
+	@echo "Per-language overrides (example for German):"
+	@echo "  de_MIN_FREQUENCY           German-specific floor threshold"
+	@echo "  de_ADAPTIVE_BASE_FREQ      German-specific base frequency"
+	@echo "  de_ADAPTIVE_EXPONENT       German-specific exponent"
+	@echo ""
+	@echo "Threshold examples with defaults (base=500, exp=2.0, min=2):"
+	@echo "  1-char: 500 | 2-char: 125 | 3-char: 55 | 5-char: 20 | 15+char: 2"
 	@echo ""
 	@echo "Examples:"
-	@echo "  make de-bloom                    # Build German Bloom filter"
-	@echo "  make all-blooms                  # Build all Bloom filters"
-	@echo "  make deploy-de-bloom            # Deploy German Bloom filter"
-	@echo "  make LANGUAGE=fr deploy-bloom   # Deploy French Bloom filter"
-	@echo "  make VERSION=1.1.0 all-blooms  # Build with specific version"
+	@echo "  make de-bloom                              # Build German with v2 normalization"
+	@echo "  make all-blooms                            # Build all with v2 normalization"
+	@echo "  make lb-bloom                              # Build Luxembourgish (with apostrophe handling)"
+	@echo "  make NORMALIZATION_VERSION=1.0.5 de-bloom # Build German with v1 normalization"
+	@echo "  make FREQ_THRESHOLD_MODE=legacy de-bloom  # Build German with legacy mode"
+	@echo "  make ADAPTIVE_BASE_FREQ=200 de-bloom      # Build with gentler filtering"
+	@echo "  make ADAPTIVE_EXPONENT=2.5 all-blooms     # Build with more aggressive decay"
+	@echo "  make deploy-de-bloom                       # Deploy German Bloom filter"
+	@echo "  make LANGUAGE=fr deploy-bloom              # Deploy French Bloom filter"
+	@echo "  make VERSION=2.0.0 all-blooms              # Build with specific output version"
 
 # Include additional makefiles for extended functionality
 include cookbook-repo-addons/triage.mk
