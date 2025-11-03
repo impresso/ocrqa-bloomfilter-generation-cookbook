@@ -23,7 +23,7 @@ LANGUAGE_LIST := de fr en lb
 # False Positive Probability
 # Lower = larger file but more accurate
 # 0.00001 = 1 in 100,000 false positive rate
-FP_PROB := 0.00001
+FP_PROB := 0.00005
 
 ###############################################################################
 # Frequency Threshold Configuration
@@ -53,26 +53,26 @@ SINGLE_CHAR_MIN_FREQUENCY := 500
 # English configuration (largest Wikipedia)
 # Most aggressive filtering due to very large corpus size
 en_MIN_FREQUENCY := 2
-en_ADAPTIVE_BASE_FREQ := 3000.0
+en_ADAPTIVE_BASE_FREQ := 5000.0
 en_ADAPTIVE_EXPONENT := 2.0
 
 # German configuration (large Wikipedia)
 # Aggressive filtering for large corpus
 de_MIN_FREQUENCY := 2
-de_ADAPTIVE_BASE_FREQ := 2500.0
+de_ADAPTIVE_BASE_FREQ := 3500.0
 de_ADAPTIVE_EXPONENT := 2.0
 
 # French configuration (large Wikipedia)
 # Aggressive filtering for large corpus
 fr_MIN_FREQUENCY := 2
-fr_ADAPTIVE_BASE_FREQ := 2500.0
+fr_ADAPTIVE_BASE_FREQ := 4500.0
 fr_ADAPTIVE_EXPONENT := 2.0
 
 # Luxembourgish configuration (small Wikipedia)
 # Gentle filtering due to small corpus size
 # Uses v2 normalization with apostrophe handling (lb_LANGUAGE_CODE := lb)
 lb_MIN_FREQUENCY := 2
-lb_ADAPTIVE_BASE_FREQ := 100.0
+lb_ADAPTIVE_BASE_FREQ := 500.0
 lb_ADAPTIVE_EXPONENT := 1.5
 lb_LANGUAGE_CODE := lb
 
