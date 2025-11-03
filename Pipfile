@@ -11,9 +11,14 @@ jsonlines = "*"
 huggingface_hub = "*"
 boto3 = "==1.35.95"
 impresso-cookbook = {file = "cookbook/lib", editable = true}
+impresso-pipelines = {git = "https://github.com/impresso/impresso-pipelines.git", ref = "ocrqa-v2", extras = ["ocrqa"]}
 [dev-packages]
 jupyter = "*"
 ipykernel = "*"
+pytest = "~=7.2"
+pytest-cov = "~=4.0"
+flake8 = "~=6.0"
+mypy = "~=1.2"
 
 [requires]
-python_version = "3.11"
+python_version = "3.12"
