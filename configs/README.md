@@ -4,7 +4,7 @@ This directory contains pre-configured settings for generating Bloom filters wit
 
 ## Available Configurations
 
-### `config-ocrqawp_v2-0-0.mk`
+### `config-ocrqa-wp_v2.0.0-all.mk`
 
 **Version 2.0.0 with v2 normalization (RECOMMENDED)**
 
@@ -16,9 +16,9 @@ This directory contains pre-configured settings for generating Bloom filters wit
   - Luxembourgish apostrophe handling (e.g., `ge'nt` stays together)
   - Aggressive filtering for Wikipedia-scale corpora (base_freq=2500)
 
-### `config-ocrqawp_v1-0-5.mk`
+### `config-ocrqa-wp_v1.0.6-all.mk`
 
-**Version 1.0.5 with v1 normalization (LEGACY)**
+**Version 1.0.6 with v1 normalization (LEGACY)**
 
 - **Normalization**: v1 (all punctuation becomes spaces)
 - **Threshold Mode**: Legacy (binary: single-char vs multi-char)
@@ -34,13 +34,13 @@ This directory contains pre-configured settings for generating Bloom filters wit
 
 ```bash
 # Build using v2.0.0 configuration
-make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v2-0-0.mk de-bloom
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk de-bloom
 
 # Build all languages with v2.0.0 configuration
-make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v2-0-0.mk all-blooms
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk all-blooms
 
-# Build using v1.0.5 legacy configuration
-make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v1-0-5.mk de-bloom
+# Build using v1.0.6 legacy configuration
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v1.0.6-all.mk de-bloom
 ```
 
 ### Build with Custom Overrides

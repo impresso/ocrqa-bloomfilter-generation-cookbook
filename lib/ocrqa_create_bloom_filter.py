@@ -48,14 +48,19 @@ All formats support .gz and .bz2 compression.
 
 Normalization Versions
 ----------------------
-v1 (1.0.5 - Legacy):
+Version 1 (Legacy):
     All punctuation and special characters converted to spaces
     Example: "hello~world" → ['hello', 'world']
+    Command: --version 1
 
-v2 (2.0.0 - Modern):
+Version 2 (Modern):
     OCR artifacts isolated as separate tokens
     Example: "hello~world" → ['hello', '~', 'world']
     Luxembourgish support: "ge'nt" → ["ge'nt"] (with --language lb)
+    Command: --version 2
+
+Note: The version parameter is an integer (1 or 2), not a semantic version.
+Output filenames use semantic versions (e.g., v1.0.6, v2.0.0) for dictionary changes.
 
 Frequency Thresholds
 --------------------
@@ -198,7 +203,7 @@ class BloomFilterProcessor:
         input_files: Paths to input files (.freq.tsv, .rw.txt, .nw.txt)
         bloom_path: Output path for the bloom filter file
         fp_probability: Target false positive probability (0.0-1.0)
-        version: Normalization version ("1.0.5" or "2.0.0")
+        version: Normalization version (1 or 2)
         language: Optional language code for language-specific normalization
         frequency_threshold_mode: "adaptive" or "legacy" thresholding
         adaptive_base_freq: Base frequency for adaptive power-law calculation
@@ -214,7 +219,7 @@ class BloomFilterProcessor:
         >>> processor = BloomFilterProcessor(
         ...     input_files=["wiki.freq.tsv.bz2", "words.rw.txt"],
         ...     bloom_path="output.bloom",
-        ...     version="2.0.0",
+        ...     version=2,
         ...     frequency_threshold_mode="adaptive",
         ...     adaptive_base_freq=2500.0,
         ...     adaptive_exponent=2.0
@@ -238,7 +243,7 @@ class BloomFilterProcessor:
         git_version: Optional[str] = None,
         diagnose_bloom: bool = False,
         log_lexicon: Optional[str] = None,
-        version: str = "2.0.0",
+        version: int = 2,
         language: Optional[str] = None,
     ) -> None:
         self.input_files = input_files
@@ -402,7 +407,7 @@ class BloomFilterProcessor:
                             else:
                                 self.stats["freq_words_filtered"] += 1
                             tokens = subtokens(
-                                word, version=self.version, language=self.language
+                                word, version=str(self.version), language=self.language
                             )
                             self.low_freq_excluded.update(tokens)
                             continue
@@ -419,7 +424,7 @@ class BloomFilterProcessor:
 
                     # Normalize and tokenize word
                     tokens = subtokens(
-                        word, version=self.version, language=self.language
+                        word, version=str(self.version), language=self.language
                     )
 
                     # Apply exclusion list
@@ -469,7 +474,7 @@ class BloomFilterProcessor:
 
                     # Normalize and tokenize non-word
                     tokens = subtokens(
-                        line_clean, version=self.version, language=self.language
+                        line_clean, version=str(self.version), language=self.language
                     )
                     log.debug(f"Non-word tokens from '{line_clean}': {tokens}")
 
@@ -520,7 +525,7 @@ class BloomFilterProcessor:
 
                     # Normalize and tokenize real word
                     tokens = subtokens(
-                        line_clean, version=self.version, language=self.language
+                        line_clean, version=str(self.version), language=self.language
                     )
 
                     # Apply exclusion list
@@ -948,10 +953,11 @@ def parse_arguments(args: Optional[List[str]] = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--version",
-        type=str,
-        default="2.0.0",
+        type=int,
+        default=2,
+        choices=[1, 2],
         help=(
-            "Bloom filter normalization version (e.g., '1.0.5' or '2.0.0'). "
+            "Normalization version (1 or 2). "
             "Version 1: all punctuation becomes spaces. "
             "Version 2: OCR artifacts isolated as separate tokens. "
             "(default: %(default)s)"

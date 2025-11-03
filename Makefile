@@ -80,7 +80,8 @@ VERSION           ?= 2.0.0
 # Normalization version for the Bloom filter (v1 or v2 normalization rules)
 # v1: all punctuation becomes spaces
 # v2: OCR artifacts isolated as separate tokens (default)
-NORMALIZATION_VERSION ?= 2.0.0
+# Note: This is an integer (1 or 2), not a semantic version
+NORMALIZATION_VERSION ?= 2
   $(call log.info, NORMALIZATION_VERSION)
 
 # Default language for single-language operations
@@ -403,9 +404,9 @@ help::
 	@echo "  LANGUAGE_LIST   Languages to process (default: $(LANGUAGE_LIST))"
 	@echo "  LANGUAGE        Single language for operations (default: $(LANGUAGE))"
 	@echo "  VERSION         Bloom filter output version (default: $(VERSION))"
-	@echo "  NORMALIZATION_VERSION Normalization rules version (default: $(NORMALIZATION_VERSION))"
-	@echo "                        v1: all punctuation becomes spaces"
-	@echo "                        v2: OCR artifacts isolated as separate tokens"
+	@echo "  NORMALIZATION_VERSION Normalization algorithm: 1 or 2 (default: $(NORMALIZATION_VERSION))"
+	@echo "                        1: all punctuation becomes spaces"
+	@echo "                        2: OCR artifacts isolated as separate tokens"
 	@echo "  FP_PROB         False positive probability (default: $(FP_PROB))"
 	@echo ""
 	@echo "Adaptive Frequency Threshold Variables (v1.2 - Wikipedia-scale defaults):"
@@ -424,10 +425,10 @@ help::
 	@echo "  1-char: 500 | 2-char: 125 | 3-char: 55 | 5-char: 20 | 15+char: 2"
 	@echo ""
 	@echo "Examples:"
-	@echo "  make de-bloom                              # Build German with v2 normalization"
-	@echo "  make all-blooms                            # Build all with v2 normalization"
-	@echo "  make lb-bloom                              # Build Luxembourgish (with apostrophe handling)"
-	@echo "  make NORMALIZATION_VERSION=1.0.5 de-bloom # Build German with v1 normalization"
+	@echo "  make de-bloom                          # Build German with v2 normalization"
+	@echo "  make all-blooms                        # Build all with v2 normalization"
+	@echo "  make lb-bloom                          # Build Luxembourgish (with apostrophe handling)"
+	@echo "  make NORMALIZATION_VERSION=1 de-bloom # Build German with v1 normalization"
 	@echo "  make FREQ_THRESHOLD_MODE=legacy de-bloom  # Build German with legacy mode"
 	@echo "  make ADAPTIVE_BASE_FREQ=200 de-bloom      # Build with gentler filtering"
 	@echo "  make ADAPTIVE_EXPONENT=2.5 all-blooms     # Build with more aggressive decay"

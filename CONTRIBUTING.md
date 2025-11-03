@@ -88,8 +88,8 @@ ocr-qa-lex-generation/
 │   ├── test_bloom_filter_creation.py
 │   └── README.md
 ├── configs/                         # Configuration files
-│   ├── config-ocrqawp_v2-0-0.mk    # v2.0.0 configuration
-│   ├── config-ocrqawp_v1-0-5.mk    # v1.0.5 configuration
+│   ├── config-ocrqa-wp_v2.0.0-all.mk    # v2.0.0 configuration
+│   ├── config-ocrqa-wp_v1.0.6-all.mk    # v1.0.6 configuration
 │   └── README.md
 ├── cookbook/                        # Shared utilities (git submodule)
 ├── OCR-quality-assessment-unigram/  # HuggingFace model repository
@@ -231,14 +231,14 @@ from impresso_pipelines.ocrqa.ocrqa_pipeline import subtokens, normalize_text
 Configuration files provide pre-configured settings for different versions:
 
 ```bash
-# Build with v2.0.0 configuration (recommended)
-make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v2-0-0.mk de-bloom
+# Build with v2 normalization for German
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk de-bloom
 
 # Build all languages with v2.0.0
-make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v2-0-0.mk all-blooms
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk all-blooms
 
-# Build with v1.0.5 (legacy)
-make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v1-0-5.mk de-bloom
+# Build with v1.0.6 (legacy)
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v1.0.6-all.mk de-bloom
 ```
 
 ### Manual Build
@@ -715,7 +715,7 @@ pipenv install
 
 - `lib/ocrqa_create_bloom_filter.py` - Main bloom filter creation script
 - `Makefile` - Build automation and targets
-- `configs/config-ocrqawp_v2-0-0.mk` - v2.0.0 configuration
+- `configs/config-ocrqa-wp_v2.0.0-all.mk` - v2.0.0 configuration
 - `tests/test_bloom_filter_creation.py` - Comprehensive test suite
 
 ## License
