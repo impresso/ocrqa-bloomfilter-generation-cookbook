@@ -1,21 +1,23 @@
 ###############################################################################
-# Configuration for OCR QA Bloom Filter v1.0.5
+# Configuration for OCR QA Bloom Filter v1.0.6
 # 
-# This configuration file sets up parameters for generating v1.0.5 Bloom filters
+# This configuration file sets up parameters for generating v1.0.6 Bloom filters
 # with v1 normalization (all punctuation becomes spaces, no OCR artifact isolation).
 #
 # Usage:
-#   make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v1-0-5.mk de-bloom
-#   make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v1-0-5.mk all-blooms
+#   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v1.0.6-all.mk de-bloom
+#   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v1.0.6-all.mk all-blooms
 ###############################################################################
 
 # Bloom Filter Output Version
-# This is the version number used in the filename
-VERSION := 1.0.5
+# This is the semantic version number used in the filename (e.g., 1.0.6, 1.0.7)
+# Minor versions indicate dictionary/threshold changes
+VERSION := 1.0.6
 
 # Normalization Version
-# v1.0.5 uses basic normalization where all punctuation becomes spaces
-NORMALIZATION_VERSION := 1.0.5
+# This is an integer (1 or 2) indicating the normalization algorithm
+# Version 1: basic normalization where all punctuation becomes spaces
+NORMALIZATION_VERSION := 1
 
 # Languages to build (can be overridden on command line)
 LANGUAGE_LIST := de fr en

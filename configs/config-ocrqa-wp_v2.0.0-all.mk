@@ -10,12 +10,14 @@
 ###############################################################################
 
 # Bloom Filter Output Version
-# This is the version number used in the filename
+# This is the semantic version number used in the filename (e.g., 2.0.0, 2.0.1)
+# Minor versions indicate dictionary/threshold changes
 VERSION := 2.0.0
 
 # Normalization Version
-# v2.0.0 uses enhanced normalization with OCR artifact isolation
-NORMALIZATION_VERSION := 2.0.0
+# This is an integer (1 or 2) indicating the normalization algorithm
+# Version 2: enhanced normalization with OCR artifact isolation
+NORMALIZATION_VERSION := 2
 
 # Languages to build (can be overridden on command line)
 LANGUAGE_LIST := de fr en lb

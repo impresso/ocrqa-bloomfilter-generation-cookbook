@@ -81,7 +81,7 @@ class TestBloomFilterProcessor:
             input_files=[sample_freq_file],
             bloom_path=bloom_path,
             fp_probability=0.001,
-            version="2.0.0",
+            version=2,
             min_frequency=2,
         )
         processor.run()
@@ -148,7 +148,7 @@ class TestBloomFilterProcessor:
         processor = BloomFilterProcessor(
             input_files=[str(freq_file), sample_nonword_file],
             bloom_path=bloom_path,
-            version="2.0.0",
+            version=2,
             min_frequency=2,
         )
         processor.run()
@@ -168,7 +168,7 @@ class TestBloomFilterProcessor:
         processor = BloomFilterProcessor(
             input_files=[sample_realword_file],
             bloom_path=bloom_path,
-            version="2.0.0",
+            version=2,
         )
         processor.run()
 
@@ -190,7 +190,7 @@ class TestBloomFilterProcessor:
         processor = BloomFilterProcessor(
             input_files=[str(freq_file)],
             bloom_path=bloom_path,
-            version="1.0.5",
+            version=1,
             min_frequency=2,
         )
         processor.run()
@@ -212,7 +212,7 @@ class TestBloomFilterProcessor:
         processor = BloomFilterProcessor(
             input_files=[str(freq_file)],
             bloom_path=bloom_path,
-            version="2.0.0",
+            version=2,
             min_frequency=2,
         )
         processor.run()
@@ -234,7 +234,7 @@ class TestBloomFilterProcessor:
         processor = BloomFilterProcessor(
             input_files=[str(freq_file)],
             bloom_path=bloom_path,
-            version="2.0.0",
+            version=2,
             language="lb",
             min_frequency=2,
         )
@@ -255,7 +255,7 @@ class TestBloomFilterProcessor:
         processor = BloomFilterProcessor(
             input_files=[str(freq_file)],
             bloom_path=bloom_path,
-            version="2.0.0",
+            version=2,
             language=None,  # No language specified
             min_frequency=2,
         )
@@ -274,7 +274,7 @@ class TestBloomFilterProcessor:
             input_files=[sample_freq_file],
             bloom_path=bloom_path,
             fp_probability=0.001,
-            version="2.0.0",
+            version=2,
             language="en",
             frequency_threshold_mode="adaptive",
             adaptive_base_freq=500.0,
@@ -299,7 +299,7 @@ class TestBloomFilterProcessor:
 
         # Check values
         assert metadata["bloom_filter"]["fp_probability"] == 0.001
-        assert metadata["normalization"]["version"] == "2.0.0"
+        assert metadata["normalization"]["version"] == 2
         assert metadata["normalization"]["language"] == "en"
         assert metadata["frequency_threshold"]["mode"] == "adaptive"
         assert metadata["frequency_threshold"]["adaptive_base_freq"] == 500.0
@@ -315,7 +315,7 @@ class TestBloomFilterProcessor:
         processor = BloomFilterProcessor(
             input_files=[sample_freq_file, sample_realword_file],
             bloom_path=bloom_path,
-            version="2.0.0",
+            version=2,
             min_frequency=2,
         )
         processor.run()
@@ -339,7 +339,7 @@ class TestBloomFilterProcessor:
         processor = BloomFilterProcessor(
             input_files=[str(freq_file)],
             bloom_path=bloom_path,
-            version="2.0.0",
+            version=2,
             frequency_threshold_mode="legacy",
             min_frequency=2,
         )
@@ -367,7 +367,7 @@ class TestBloomFilterProcessor:
         processor = BloomFilterProcessor(
             input_files=[str(freq_file_bz2)],
             bloom_path=bloom_path,
-            version="2.0.0",
+            version=2,
             min_frequency=2,
         )
         processor.run()
@@ -384,7 +384,7 @@ class TestBloomFilterProcessor:
         processor = BloomFilterProcessor(
             input_files=[sample_freq_file],
             bloom_path=bloom_path,
-            version="2.0.0",
+            version=2,
             min_frequency=2,
             log_lexicon=lexicon_path,
         )
@@ -410,7 +410,7 @@ class TestBloomFilterProcessor:
         processor = BloomFilterProcessor(
             input_files=[sample_freq_file, sample_realword_file],
             bloom_path=bloom_path,
-            version="2.0.0",
+            version=2,
             min_frequency=2,
         )
         processor.run()
@@ -428,7 +428,7 @@ class TestBloomFilterProcessor:
         processor = BloomFilterProcessor(
             input_files=[sample_freq_file, sample_nonword_file],
             bloom_path=bloom_path,
-            version="2.0.0",
+            version=2,
             min_frequency=2,
             diagnose_bloom=True,
         )
@@ -489,7 +489,7 @@ class TestEdgeCases:
         processor = BloomFilterProcessor(
             input_files=[],
             bloom_path=bloom_path,
-            version="2.0.0",
+            version=2,
         )
 
         # Should raise ValueError
@@ -510,7 +510,7 @@ class TestEdgeCases:
         processor = BloomFilterProcessor(
             input_files=[str(freq_file)],
             bloom_path=bloom_path,
-            version="2.0.0",
+            version=2,
             min_frequency=2,
         )
         processor.run()
@@ -535,7 +535,7 @@ class TestEdgeCases:
         processor = BloomFilterProcessor(
             input_files=[str(freq_file)],
             bloom_path=bloom_path,
-            version="2.0.0",
+            version=2,
             min_frequency=2,
         )
         processor.run()
