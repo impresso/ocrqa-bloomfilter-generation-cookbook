@@ -9,7 +9,7 @@ Usage:
 """
 
 import sys
-from lib.ocrqa_normalization import subtokens
+from impresso_pipelines.ocrqa_pipeline import subtokens
 
 
 def main():

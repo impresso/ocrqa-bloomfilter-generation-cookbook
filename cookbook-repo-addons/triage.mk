@@ -2,6 +2,13 @@
 EXTRACT_LANGUAGE ?= fr
 MAX_ANNOTATIONS ?= 20
 
+# Diff tool for showing changes (can be overridden)
+# Examples: "diff -u", "git diff --no-index --color", "code --diff"
+DIFF_TOOL ?= diff -u
+
+# Base directory for lexicon files
+LEX_DIR := lex/$(EXTRACT_LANGUAGE)
+
 extract-$(EXTRACT_LANGUAGE):
 	mkdir -p $(BUILD_DIR)/triage-$(EXTRACT_LANGUAGE) && \
 	python lib/extract_unknown_words.py \
@@ -13,24 +20,17 @@ extract-$(EXTRACT_LANGUAGE):
 triage-$(EXTRACT_LANGUAGE):
 	@python lib/triage_script.py \
 	--max-annotation $(MAX_ANNOTATIONS) \
-	--unclear_file lex/$(EXTRACT_LANGUAGE)/unclear_words.txt \
-	--ocr_error_file lex/$(EXTRACT_LANGUAGE)/ocr_errors.nw.txt \
-	--realword_ocr_error_file lex/$(EXTRACT_LANGUAGE)/realword_ocr_errors.nw.txt \
-	--old_spelling_file lex/$(EXTRACT_LANGUAGE)/old_spelling.rw.txt \
-	--modern_spelling_file lex/$(EXTRACT_LANGUAGE)/modern_spelling.rw.txt \
-	$(BUILD_DIR)/triage-$(EXTRACT_LANGUAGE)/$(NEWSPAPER).txt && \
-	sort < lex/$(EXTRACT_LANGUAGE)/unclear_words.txt >lex/$(EXTRACT_LANGUAGE)/unclear_words.txt.old && \
-	sort < lex/$(EXTRACT_LANGUAGE)/ocr_errors.nw.txt > lex/$(EXTRACT_LANGUAGE)/ocr_errors.nw.txt.old && \
-	sort < lex/$(EXTRACT_LANGUAGE)/realword_ocr_errors.nw.txt > lex/$(EXTRACT_LANGUAGE)/realword_ocr_errors.nw.txt.old && \
-	sort < lex/$(EXTRACT_LANGUAGE)/old_spelling.rw.txt > lex/$(EXTRACT_LANGUAGE)/old_spelling.rw.txt.old && \
-	sort < lex/$(EXTRACT_LANGUAGE)/modern_spelling.rw.txt > lex/$(EXTRACT_LANGUAGE)/modern_spelling.rw.txt.old
-	sort -u lex/$(EXTRACT_LANGUAGE)/unclear_words.txt lex/$(EXTRACT_LANGUAGE)/unclear_words.txt.new  > lex/$(EXTRACT_LANGUAGE)/unclear_words.txt.sorted && mv lex/$(EXTRACT_LANGUAGE)/unclear_words.txt.sorted  lex/$(EXTRACT_LANGUAGE)/unclear_words.txt && rm lex/$(EXTRACT_LANGUAGE)/unclear_words.txt.new
-	sort -u lex/$(EXTRACT_LANGUAGE)/ocr_errors.nw.txt lex/$(EXTRACT_LANGUAGE)/ocr_errors.nw.txt.new  > lex/$(EXTRACT_LANGUAGE)/ocr_errors.nw.txt.sorted && mv lex/$(EXTRACT_LANGUAGE)/ocr_errors.nw.txt.sorted  lex/$(EXTRACT_LANGUAGE)/ocr_errors.nw.txt && rm lex/$(EXTRACT_LANGUAGE)/ocr_errors.nw.txt.new
-	sort -u lex/$(EXTRACT_LANGUAGE)/realword_ocr_errors.nw.txt lex/$(EXTRACT_LANGUAGE)/realword_ocr_errors.nw.txt.new  > lex/$(EXTRACT_LANGUAGE)/realword_ocr_errors.nw.txt.sorted && mv lex/$(EXTRACT_LANGUAGE)/realword_ocr_errors.nw.txt.sorted  lex/$(EXTRACT_LANGUAGE)/realword_ocr_errors.nw.txt && rm lex/$(EXTRACT_LANGUAGE)/realword_ocr_errors.nw.txt.new
-	sort -u lex/$(EXTRACT_LANGUAGE)/old_spelling.rw.txt lex/$(EXTRACT_LANGUAGE)/old_spelling.rw.txt.new  > lex/$(EXTRACT_LANGUAGE)/old_spelling.rw.txt.sorted && mv lex/$(EXTRACT_LANGUAGE)/old_spelling.rw.txt.sorted  lex/$(EXTRACT_LANGUAGE)/old_spelling.rw.txt && rm lex/$(EXTRACT_LANGUAGE)/old_spelling.rw.txt.new
-	sort -u lex/$(EXTRACT_LANGUAGE)/modern_spelling.rw.txt lex/$(EXTRACT_LANGUAGE)/modern_spelling.rw.txt.new  > lex/$(EXTRACT_LANGUAGE)/modern_spelling.rw.txt.sorted && mv lex/$(EXTRACT_LANGUAGE)/modern_spelling.rw.txt.sorted  lex/$(EXTRACT_LANGUAGE)/modern_spelling.rw.txt && rm lex/$(EXTRACT_LANGUAGE)/modern_spelling.rw.txt.new
-	bbdiff lex/$(EXTRACT_LANGUAGE)/unclear_words.txt lex/$(EXTRACT_LANGUAGE)/unclear_words.txt.old || true
-	bbdiff lex/$(EXTRACT_LANGUAGE)/ocr_errors.nw.txt lex/$(EXTRACT_LANGUAGE)/ocr_errors.nw.txt.old || true
-	bbdiff lex/$(EXTRACT_LANGUAGE)/realword_ocr_errors.nw.txt lex/$(EXTRACT_LANGUAGE)/realword_ocr_errors.nw.txt.old || true
-	bbdiff lex/$(EXTRACT_LANGUAGE)/old_spelling.rw.txt lex/$(EXTRACT_LANGUAGE)/old_spelling.rw.txt.old || true
-	bbdiff lex/$(EXTRACT_LANGUAGE)/modern_spelling.rw.txt lex/$(EXTRACT_LANGUAGE)/modern_spelling.rw.txt.old || true
+	--unclear_file $(LEX_DIR)/unclear_words.txt \
+	--ocr_error_file $(LEX_DIR)/ocr_errors.nw.txt \
+	--realword_ocr_error_file $(LEX_DIR)/realword_ocr_errors.nw.txt \
+	--old_spelling_file $(LEX_DIR)/old_spelling.rw.txt \
+	--modern_spelling_file $(LEX_DIR)/modern_spelling.rw.txt \
+	$(BUILD_DIR)/triage-$(EXTRACT_LANGUAGE)/$(NEWSPAPER).txt
+	@echo "Merging curated words into lexicon files..."
+	@python lib/merge_triage_results.py \
+	--diff-tool "$(DIFF_TOOL)" \
+	$(LEX_DIR)/unclear_words.txt \
+	$(LEX_DIR)/ocr_errors.nw.txt \
+	$(LEX_DIR)/realword_ocr_errors.nw.txt \
+	$(LEX_DIR)/old_spelling.rw.txt \
+	$(LEX_DIR)/modern_spelling.rw.txt
