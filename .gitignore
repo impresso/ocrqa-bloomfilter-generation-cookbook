@@ -7,7 +7,7 @@ config.local.mk
 *.war
 *.ear
 unknown_words.json
-
+*.json
 *__local.ipynb
 .java-version
 .aws/config
