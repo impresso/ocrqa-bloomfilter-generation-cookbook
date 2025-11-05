@@ -89,15 +89,15 @@ LANGUAGE          ?= de
   $(call log.info, LANGUAGE)
 
 # Task identifier for the OCR quality assessment
-TASK              := ocrqa
+TASK              ?= ocrqa
   $(call log.info, TASK)
 
 # Short name for the model type (wp = word probability)
-MODEL_SHORT_NAME  := wp
+MODEL_SHORT_NAME  ?= wp
   $(call log.info, MODEL_SHORT_NAME)
 
 # False positive probability for Bloom filter (lower = larger file, more accurate)
-FP_PROB           := 0.00001
+FP_PROB           ?= 0.00001
   $(call log.info, FP_PROB)
 
 # Default minimum frequency threshold for including words (floor for long words)
@@ -193,8 +193,13 @@ lb_LANGUAGE_CODE := lb
   $(call log.info, lb_ADAPTIVE_EXPONENT)
   $(call log.info, lb_LANGUAGE_CODE)
 
+# Build directory structure includes FP_PROB and ADAPTIVE_BASE_FREQ for reproducibility
+# This allows different threshold configurations to coexist
+BUILD_SUBDIR := fp_prob_$(FP_PROB)_base_$(ADAPTIVE_BASE_FREQ)
+
 # Path to the built Bloom filter dictionary file
-BLOOM_FILTER_FILE := $(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
+BLOOM_FILTER_FILE := $(BUILD_DIR)/$(BUILD_SUBDIR)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
+  $(call log.info, BUILD_SUBDIR)
   $(call log.info, BLOOM_FILTER_FILE)
 
 ###############################################################################
@@ -203,15 +208,20 @@ BLOOM_FILTER_FILE := $(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)
 
 # Pattern rule to generate a Bloom filter for any language
 # Usage: make de-bloom, make fr-bloom, etc.
-%-bloom: $(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-%.bloom
-	$(call log.info, "Bloom filter for language $* is ready: $<")
+# Note: Language-specific builds use language-specific ADAPTIVE_BASE_FREQ if defined
+%-bloom: 
+	$(MAKE) $(BUILD_DIR)/$(BUILD_SUBDIR)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$*.bloom \
+		ADAPTIVE_BASE_FREQ=$(or $(value $*_ADAPTIVE_BASE_FREQ),$(ADAPTIVE_BASE_FREQ)) \
+		BUILD_SUBDIR=fp_prob_$(FP_PROB)_base_$(or $(value $*_ADAPTIVE_BASE_FREQ),$(ADAPTIVE_BASE_FREQ))
+	$(call log.info, "Bloom filter for language $* is ready: $(BUILD_DIR)/$(BUILD_SUBDIR)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$*.bloom")
 
 help::
 	@echo "  %-bloom         Build Bloom filter for specific language (e.g., de-bloom, fr-bloom)"
 
 # Actual build rule for the Bloom filter
 # This target creates the Bloom filter from the lexicon files
-$(BUILD_DIR)/fp_prob_$(FP_PROB)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-%.bloom:
+# Pattern uses Make variables for FP_PROB and ADAPTIVE_BASE_FREQ, only language is %
+$(BUILD_DIR)/fp_prob_$(FP_PROB)_base_$(ADAPTIVE_BASE_FREQ)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-%.bloom:
 	mkdir -p $(@D) \
 	&& \
 	python3 lib/ocrqa_create_bloom_filter.py \
