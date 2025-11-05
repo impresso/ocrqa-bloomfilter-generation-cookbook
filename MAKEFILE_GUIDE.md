@@ -86,7 +86,7 @@ MIN_FREQUENCY = 2                 # Floor for long words
 SINGLE_CHAR_MIN_FREQUENCY = 500   # Single-char threshold
 
 # Other settings
-VERSION = 1.0.5                   # Bloom filter version
+VERSION = 2.0.0                   # Bloom filter version
 FP_PROB = 0.00001                 # False positive probability
 LANGUAGE_LIST = de fr en          # Languages to build
 ```
