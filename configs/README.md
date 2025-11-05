@@ -1,10 +1,74 @@
 # Configuration Files for Bloom Filter Generation
 
-This directory contains pre-configured settings for generating Bloom filters with different versions and parameters.
+This directory contains pre-configured settings for generating and using Bloom filters with different versions and parameters.
+
+## Configuration Organization
+
+There are two types of configuration files:
+
+### 1. **Language-Specific Unified Configs** (RECOMMENDED)
+
+Complete configuration for a single language including both build and pipeline settings:
+
+- `config-ocrqa-wp_v2.0.0-fr.mk` - French v2.0.0
+- `config-ocrqa-wp_v2.0.0-de.mk` - German v2.0.0
+- `config-ocrqa-wp_v2.0.0-en.mk` - English v2.0.0
+- `config-ocrqa-wp_v2.0.0-lb.mk` - Luxembourgish v2.0.0
+
+**Use these when you need a complete configuration for a single language.**
+
+### 2. **Multi-Language Build Configs**
+
+Configuration for building multiple languages at once (build settings only):
+
+- `config-ocrqa-wp_v2.0.0-all.mk` - v2.0.0 for all languages (de, fr, en, lb)
+- `config-ocrqa-wp_v1.0.6-all.mk` - v1.0.6 legacy for de, fr, en
+
+**Use these for batch building multiple bloom filters.**
 
 ## Available Configurations
 
-### `config-ocrqa-wp_v2.0.0-all.mk`
+### Language-Specific Configs (v2.0.0)
+
+#### `config-ocrqa-wp_v2.0.0-fr.mk` (French)
+
+**Complete French configuration with v2 normalization**
+
+- **Normalization**: v2 (OCR artifacts isolated as separate tokens)
+- **Threshold Mode**: Adaptive (base=4500.0, exp=2.0, min=2)
+- **Pipeline Settings**: FedGazFr newspaper, French bloom filter selection
+- **Key Feature**: Toggle between local testing and production HuggingFace filters
+
+#### `config-ocrqa-wp_v2.0.0-de.mk` (German)
+
+**Complete German configuration with v2 normalization**
+
+- **Normalization**: v2 (OCR artifacts isolated as separate tokens)
+- **Threshold Mode**: Adaptive (base=3500.0, exp=2.0, min=2)
+- **Pipeline Settings**: FedGazDe newspaper, German bloom filter selection
+- **Key Feature**: Toggle between local testing and production HuggingFace filters
+
+#### `config-ocrqa-wp_v2.0.0-en.mk` (English)
+
+**Complete English configuration with v2 normalization**
+
+- **Normalization**: v2 (OCR artifacts isolated as separate tokens)
+- **Threshold Mode**: Adaptive (base=5000.0, exp=2.0, min=2)
+- **Pipeline Settings**: English bloom filter selection
+- **Key Feature**: Most aggressive filtering (largest Wikipedia corpus)
+
+#### `config-ocrqa-wp_v2.0.0-lb.mk` (Luxembourgish)
+
+**Complete Luxembourgish configuration with v2 normalization**
+
+- **Normalization**: v2 with Luxembourgish apostrophe handling
+- **Threshold Mode**: Adaptive (base=500.0, exp=1.5, min=2)
+- **Pipeline Settings**: Luxembourgish bloom filter selection
+- **Key Feature**: Gentlest filtering (smallest Wikipedia corpus)
+
+### Multi-Language Configs
+
+#### `config-ocrqa-wp_v2.0.0-all.mk`
 
 **Version 2.0.0 with v2 normalization (RECOMMENDED)**
 
@@ -14,9 +78,9 @@ This directory contains pre-configured settings for generating Bloom filters wit
 - **Key Features**:
   - OCR artifacts like `~`, `|`, `§` become separate tokens for better error detection
   - Luxembourgish apostrophe handling (e.g., `ge'nt` stays together)
-  - Aggressive filtering for Wikipedia-scale corpora (base_freq=2500)
+  - Language-specific aggressive filtering calibrated to Wikipedia corpus sizes
 
-### `config-ocrqa-wp_v1.0.6-all.mk`
+#### `config-ocrqa-wp_v1.0.6-all.mk`
 
 **Version 1.0.6 with v1 normalization (LEGACY)**
 
@@ -30,14 +94,47 @@ This directory contains pre-configured settings for generating Bloom filters wit
 
 ## Usage
 
-### Build with a Configuration File
+### Unified Language-Specific Workflow (RECOMMENDED)
+
+The language-specific configs support the complete workflow from building to testing to production:
 
 ```bash
-# Build using v2.0.0 configuration
-make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk de-bloom
+# 1. Build French bloom filter
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk fr-bloom
 
-# Build all languages with v2.0.0 configuration
+# 2. Test with the locally built filter
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk USE_LOCAL_BLOOM=true extract-fr triage-fr
+
+# 3. Deploy to HuggingFace when ready
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk copy-bloom LANGUAGE=fr
+
+# 4. Use production HuggingFace filter (default)
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk extract-fr triage-fr
+```
+
+#### Key Feature: Local vs Production Toggle
+
+All language-specific configs include a `USE_LOCAL_BLOOM` switch:
+
+```bash
+# Use local bloom filter (for testing after building)
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk USE_LOCAL_BLOOM=true triage-de-gertwol
+
+# Use production HuggingFace bloom filter (default)
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk triage-de-gertwol
+```
+
+### Multi-Language Batch Building
+
+Use multi-language configs to build multiple bloom filters at once:
+
+```bash
+# Build all v2.0.0 bloom filters
 make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk all-blooms
+
+# Build specific languages only
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk de-bloom
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk fr-bloom
 
 # Build using v1.0.6 legacy configuration
 make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v1.0.6-all.mk de-bloom
@@ -48,47 +145,145 @@ make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v1.0.6-all.mk de-bloom
 You can override individual variables on the command line:
 
 ```bash
-# Use v2 config but change false positive probability
-make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v2-0-0.mk FP_PROB=0.0001 de-bloom
+# Use language config but change false positive probability
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk FP_PROB=0.0001 fr-bloom
 
-# Use v2 config but change adaptive base frequency for gentler filtering
-make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v2-0-0.mk ADAPTIVE_BASE_FREQ=1000 de-bloom
+# Use language config but change adaptive base frequency for gentler filtering
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk ADAPTIVE_BASE_FREQ=2000 de-bloom
 
-# Use v2 config but build only specific languages
-make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v2-0-0.mk LANGUAGE_LIST="de fr" all-blooms
+# Use multi-language config but build only specific languages
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk LANGUAGE_LIST="de fr" all-blooms
+
+# Override newspaper for pipeline testing
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk NEWSPAPER=EXP extract-fr
 ```
 
 ### Deploy to HuggingFace
 
 ```bash
-# Deploy German filter with v2.0.0 configuration
-make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v2-0-0.mk deploy-de-bloom
+# Deploy using language-specific config
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk copy-bloom LANGUAGE=fr
 
-# Deploy all filters with v2.0.0 configuration
-make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v2-0-0.mk deploy-all-blooms
+# Deploy all filters with multi-language config
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk all-copy-bloom
 ```
 
 ## Configuration Variables Reference
 
 ### Version Settings
 
-- `VERSION`: Output filename version (e.g., "2.0.0")
-- `NORMALIZATION_VERSION`: Normalization algorithm version ("1.0.5" or "2.0.0")
+- `VERSION`: Output filename version (semantic version like "2.0.0", "2.0.1")
+- `NORMALIZATION_VERSION`: Normalization algorithm version (integer: 1 or 2)
+- `LANGUAGE`: Language code (de, fr, en, lb)
+- `LANGUAGE_LIST`: Space-separated list of languages (multi-language configs only)
 
 ### Build Settings
 
-- `LANGUAGE_LIST`: Space-separated list of languages to build
-- `FP_PROB`: False positive probability (default: 0.00001)
+- `FP_PROB`: False positive probability (default: 0.00005 = 1 in 20,000)
 - `TASK`: Task identifier (default: "ocrqa")
-- `MODEL_SHORT_NAME`: Model type (default: "wp")
+- `MODEL_SHORT_NAME`: Model short name (default: "wp" for word probability)
+- `LOGGING_LEVEL`: Build process logging level (DEBUG, INFO, WARNING, ERROR)
 
 ### Threshold Settings
 
-- `FREQ_THRESHOLD_MODE`: "adaptive" or "legacy"
-- `MIN_FREQUENCY`: Floor threshold for very long words (adaptive mode)
-- `ADAPTIVE_BASE_FREQ`: Base frequency for power-law calculation (adaptive mode)
-- `ADAPTIVE_EXPONENT`: Decay exponent for power-law (adaptive mode)
-- `SINGLE_CHAR_MIN_FREQUENCY`: Single-character threshold (legacy mode)
+- `FREQ_THRESHOLD_MODE`: Threshold mode ("adaptive" or "legacy")
+- `MIN_FREQUENCY`: Minimum frequency floor (default: 2)
+- `ADAPTIVE_BASE_FREQ`: Base frequency for adaptive mode (language-specific)
+- `ADAPTIVE_EXPONENT`: Exponent for power-law decay (language-specific)
+- `SINGLE_CHAR_MIN_FREQUENCY`: Single-char threshold for legacy mode (v1 only)
+
+### Pipeline Settings (Language-Specific Configs Only)
+
+- `NEWSPAPER`: Default newspaper for extract operations (e.g., FedGazFr, FedGazDe)
+- `EXTRACT_LANGUAGE`: Language for extraction (default: same as LANGUAGE)
+- `S3_BUCKET_OCRQA`: S3 bucket for OCR QA processing
+- `PROCESS_LABEL_OCRQA`: Process label for S3 paths
+- `OCRQA_LANGUAGES_OPTION`: Languages option for OCR QA pipeline
+- `OCRQA_BLOOMFILTERS_OPTION`: Bloom filter path or URL
+- `OCRQA_VERBOSE_OUTPUT_OPTION`: Verbose output flag for pipeline
+- `USE_LOCAL_BLOOM`: Toggle between local and HuggingFace filters (true/false)
+
+### Deployment Settings
+
+- `HF_MODEL_DIR`: HuggingFace model directory name
+
+## Workflow Guide
+
+### When to Use Language-Specific Configs
+
+**Use `config-ocrqa-wp_v2.0.0-{lang}.mk` when:**
+
+✅ You're working with a single language  
+✅ You want to build, test, and deploy with one config file  
+✅ You need pipeline settings (newspaper, S3, bloom filter selection)  
+✅ You want to toggle between local testing and production easily
+
+**Example workflow:**
+
+```bash
+# Complete workflow for French
+CONFIG=configs/config-ocrqa-wp_v2.0.0-fr.mk
+
+# 1. Build
+make CONFIG_LOCAL_MAKE=$CONFIG fr-bloom
+
+# 2. Test locally
+make CONFIG_LOCAL_MAKE=$CONFIG USE_LOCAL_BLOOM=true extract-fr
+
+# 3. Deploy
+make CONFIG_LOCAL_MAKE=$CONFIG copy-bloom LANGUAGE=fr
+
+# 4. Use in production
+make CONFIG_LOCAL_MAKE=$CONFIG extract-fr triage-fr
+```
+
+### When to Use Multi-Language Configs
+
+**Use `config-ocrqa-wp_v2.0.0-all.mk` when:**
+
+✅ You need to build multiple bloom filters at once  
+✅ You only care about build settings (not pipeline)  
+✅ You want consistent settings across all languages
+
+**Example workflow:**
+
+```bash
+# Build all bloom filters
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk all-blooms
+
+# Deploy all
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk all-copy-bloom
+```
+
+### Migration from cookbook-repo-addons
+
+The old `cookbook-repo-addons/config-{lang}-unknowns.mk` files are now replaced by the unified language-specific configs:
+
+| Old Config                                   | New Config                             | Benefits                     |
+| -------------------------------------------- | -------------------------------------- | ---------------------------- |
+| `cookbook-repo-addons/config-fr-unknowns.mk` | `configs/config-ocrqa-wp_v2.0.0-fr.mk` | All settings in one file     |
+| `cookbook-repo-addons/config-de-unknowns.mk` | `configs/config-ocrqa-wp_v2.0.0-de.mk` | Easy local/production toggle |
+| `cookbook-repo-addons/config-lb-unknowns.mk` | `configs/config-ocrqa-wp_v2.0.0-lb.mk` | Build + pipeline combined    |
+
+**Old way:**
+
+```bash
+# Build settings in one file, pipeline in another
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk fr-bloom
+make CONFIG_LOCAL_MAKE=cookbook-repo-addons/config-fr-unknowns.mk extract-fr
+```
+
+**New way (unified):**
+
+```bash
+# Everything in one config
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk fr-bloom
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk USE_LOCAL_BLOOM=true extract-fr
+```
+
+## Advanced Topics
+
+### Language-Specific Threshold Calibration
 
 ### Language-Specific Settings
 

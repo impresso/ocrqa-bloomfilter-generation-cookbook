@@ -1,0 +1,105 @@
+###############################################################################
+# Unified Configuration for German OCR QA v2.0.0
+# 
+# This configuration file includes ALL settings for German:
+# - Building bloom filters (VERSION, thresholds, sources)
+# - Using bloom filters in pipeline (S3, newspaper, bloom filter selection)
+#
+# Usage Examples:
+#   # Build German bloom filter
+#   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk de-bloom
+#
+#   # Test with local bloom filter
+#   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk USE_LOCAL_BLOOM=true triage-de-gertwol
+#
+#   # Use production HuggingFace filter
+#   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk extract-de
+###############################################################################
+
+###############################################################################
+# BUILD CONFIGURATION
+###############################################################################
+
+# Bloom Filter Output Version
+# This is the semantic version number used in the filename (e.g., 2.0.0, 2.0.1)
+# Minor versions indicate dictionary/threshold changes
+VERSION := 2.0.0
+
+# Normalization Version
+# This is an integer (1 or 2) indicating the normalization algorithm
+# Version 2: enhanced normalization with OCR artifact isolation
+NORMALIZATION_VERSION := 2
+
+# Language (fixed for this config)
+LANGUAGE := de
+
+# False Positive Probability
+# Lower = larger file but more accurate
+# 0.00001 = 1 in 100,000 false positive rate
+FP_PROB := 0.00005
+
+# Frequency Threshold Configuration
+FREQ_THRESHOLD_MODE := adaptive
+
+# German-specific thresholds (large Wikipedia ~2.8M articles)
+# Aggressive filtering for large corpus
+MIN_FREQUENCY := 2
+ADAPTIVE_BASE_FREQ := 2500.0
+ADAPTIVE_EXPONENT := 2.0
+
+# Task and Model identifiers
+TASK := ocrqa
+MODEL_SHORT_NAME := wp
+
+# HuggingFace model directory for deployment
+HF_MODEL_DIR := OCR-quality-assessment-unigram
+
+# Logging level for build process
+LOGGING_LEVEL := INFO
+
+###############################################################################
+# PIPELINE CONFIGURATION (for using bloom filters)
+###############################################################################
+
+# Default newspaper for unknown word extraction
+NEWSPAPER ?= FedGazDe
+
+# Extract language (can be overridden)
+EXTRACT_LANGUAGE ?= de
+
+# S3 configuration for pipeline
+S3_BUCKET_OCRQA ?= 40-processed-data-sandbox
+PROCESS_LABEL_OCRQA ?= ocrqalexicon
+
+# OCR QA pipeline options
+OCRQA_LANGUAGES_OPTION ?= de
+OCRQA_VERBOSE_OUTPUT_OPTION ?= --verbose-output
+
+# Bloom Filter Selection
+# Toggle between local (testing) and HuggingFace (production) bloom filters
+# Set USE_LOCAL_BLOOM=true to use locally built filter, false for production
+USE_LOCAL_BLOOM ?= false
+
+ifeq ($(USE_LOCAL_BLOOM),true)
+  # Local bloom filter path (built by this config)
+  # Path includes FP_PROB and ADAPTIVE_BASE_FREQ for reproducibility
+  OCRQA_BLOOMFILTERS_OPTION ?= build.d/fp_prob_$(FP_PROB)_base_$(ADAPTIVE_BASE_FREQ)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
+else
+  # Production HuggingFace bloom filter
+  OCRQA_BLOOMFILTERS_OPTION ?= hf://impresso-project/OCR-quality-assessment-unigram/ocrqa-wp_v$(VERSION)-de.bloom
+endif
+
+###############################################################################
+# German Threshold Details
+###############################################################################
+#
+# German configuration (base=3500.0, exp=2.0, min=2):
+# Large Wikipedia (~2.8M articles) - aggressive filtering
+# - 1-char:  3500  | 2-char:  875  | 3-char:  388  | 4-char:  218
+# - 5-char:  140   | 7-char:  71   | 10-char: 35   | 15-char: 15
+# - 20-char: 8     | 25-char: 5    | 30-char: 3    | 35+char: 2 (floor)
+#
+# This calibration ensures aggressive filtering for the large German Wikipedia
+# corpus while maintaining reasonable acceptance of legitimate rare words.
+#
+###############################################################################
