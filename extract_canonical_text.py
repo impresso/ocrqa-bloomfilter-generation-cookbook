@@ -173,7 +173,11 @@ def process_canonical_pages(infile: str, outfile: str, s3_client=None) -> None:
                         if not text_lines:
                             pages_without_lines += 1
                             page_id = page_data.get("id", "unknown")
-                            log.warning("Page %s has no text lines", page_file)
+                            log.warning(
+                                "Page %s (in file %s) has no text lines",
+                                page_id,
+                                page_file,
+                            )
 
                         # Write all lines to output
                         for text_line in text_lines:
@@ -265,9 +269,15 @@ def main():
 
     setup_logging(arguments.log_level, arguments.log_file)
 
+    log.info("=" * 60)
+    log.info("Program: %s (version %s)", __file__, __version__)
+    log.info("Arguments:")
+    log.info("  --infile: %s", arguments.infile)
+    log.info("  --outfile: %s", arguments.outfile)
+    log.info("  --log-level: %s", arguments.log_level)
+    log.info("  --log-file: %s", arguments.log_file if arguments.log_file else "None")
+    log.info("=" * 60)
     log.info("Starting canonical text extraction")
-    log.info("Input: %s", arguments.infile)
-    log.info("Output: %s", arguments.outfile)
 
     # Initialize S3 client if needed
     s3_client = None
