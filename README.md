@@ -92,11 +92,16 @@ The build directory structure includes both `FP_PROB` and `ADAPTIVE_BASE_FREQ` t
 
 Types of files used to generate the bloom filters:
 
-- `*.rw.txt`: Words to include in the bloom filter (one per line).
-- `*.nw.txt`: Words to exclude from the bloom filter (one per line).
-- `*.freq.tsv`: Tab-separated frequency data (frequency, word).
+- `*.rw.txt`: Real words to include in the bloom filter (one per line, normalized but NOT tokenized).
+- `*.nw.txt`: Non-words to exclude from the bloom filter (one per line, normalized but NOT tokenized).
+- `*.freq.tsv`: Tab-separated frequency data (frequency, word, tokenized).
 - `unclear_words.txt`: Words needing manual curation.
 - `*.bloom`: Generated bloom filter binary files.
+
+**Processing differences:**
+
+- **`.rw.txt` and `.nw.txt` files**: Each line is normalized (apostrophe/hyphen variants → ASCII, digits → 0) but treated as a single word. This gives curators control: to include/exclude `it's` as one entry, put it on one line; to include/exclude `it` and `'s` separately, put them on separate lines.
+- **`.freq.tsv` files**: Words are normalized AND tokenized (split on spaces, handle elisions, separate punctuation).
 
 ## Directory Structure
 
