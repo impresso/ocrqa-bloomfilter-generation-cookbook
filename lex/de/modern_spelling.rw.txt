@@ -1,3 +1,7 @@
+;
+!
+?
+...
 0
 0-fuss-lage
 0-fuss-snookertisch

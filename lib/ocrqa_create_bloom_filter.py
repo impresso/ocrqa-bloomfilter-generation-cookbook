@@ -30,14 +30,17 @@ Frequency files (.freq.tsv):
 
 Real-word files (.rw.txt):
     <word>
+    One word per line (no tokenization, only normalization applied)
     Lines starting with ## are comments
     Example:
         ## Important words
         important
-        critical
+        mother-in-law
+        it's
 
 Non-word files (.nw.txt):
     <word>
+    One word per line (no tokenization, only normalization applied)
     Words to exclude from the bloom filter
     Example:
         ## OCR errors
@@ -151,7 +154,7 @@ from impresso_cookbook import (  # type: ignore
     setup_logging,
     get_transport_params,
 )
-from impresso_pipelines.ocrqa.ocrqa_pipeline import subtokens
+from impresso_pipelines.ocrqa.ocrqa_pipeline import subtokens, normalize_text
 
 # Needed to load environment variables for S3 credentials
 load_dotenv()
@@ -449,6 +452,10 @@ class BloomFilterProcessor:
         in the bloom filter, typically OCR errors and artifacts that should
         be filtered out. Lines starting with ## are treated as comments.
 
+        Like real-word files, non-word files are NOT tokenized - each line
+        is treated as a single word that is only normalized. This gives curators
+        control over exactly what to exclude.
+
         Args:
             path: Path to non-word file (.nw.txt), optionally compressed
 
@@ -456,7 +463,7 @@ class BloomFilterProcessor:
             Exception: If file cannot be read
 
         Side Effects:
-            - Updates self.exclude_set with normalized tokens from file
+            - Updates self.exclude_set with normalized words from file
             - Updates self.stats with processing counts
         """
         log.info(f"Processing nonword file: {path}")
@@ -472,18 +479,21 @@ class BloomFilterProcessor:
                     line_clean = line.rstrip().lower()
                     self.stats["nonwords_read"] += 1
 
-                    # Normalize and tokenize non-word
-                    tokens = subtokens(
+                    # Normalize only (no tokenization) - treat each line as a single word
+                    normalized_word = normalize_text(
                         line_clean, version=str(self.version), language=self.language
                     )
-                    log.debug(f"Non-word tokens from '{line_clean}': {tokens}")
+
+                    # Skip empty lines after normalization
+                    if not normalized_word:
+                        continue
 
                     # Add to exclusion set
-                    self.exclude_set.update(tokens)
-                    self.stats["nonwords_count"] += len(tokens)
+                    self.exclude_set.add(normalized_word)
+                    self.stats["nonwords_count"] += 1
 
             log.info(
-                f"Exclusion list built: {len(self.exclude_set)} words/tokens "
+                f"Exclusion list built: {len(self.exclude_set)} words "
                 "will be filtered from bloom filter"
             )
         except Exception as e:
@@ -496,8 +506,13 @@ class BloomFilterProcessor:
 
         Real-word files (.rw.txt) contain one word per line, representing
         curated vocabulary that should always be included regardless of
-        frequency. Lines starting with ## are treated as comments. Words
-        are normalized and tokenized, but not filtered by frequency.
+        frequency. Lines starting with ## are treated as comments.
+
+        Unlike frequency files, real-word files are NOT tokenized - each line
+        is treated as a single word that is only normalized (apostrophe/hyphen
+        variants converted to ASCII, digits to '0'). This gives curators full
+        control: to include "it's" as one token, put it on one line; to include
+        "it" and "'s" separately, put them on separate lines.
 
         Args:
             path: Path to real-word file (.rw.txt), optionally compressed
@@ -506,7 +521,7 @@ class BloomFilterProcessor:
             Exception: If file cannot be read
 
         Side Effects:
-            - Updates self.words_set with normalized tokens from file
+            - Updates self.words_set with normalized words from file
             - Updates self.stats with processing counts
             - Respects exclusion list (words in exclude_set are filtered out)
         """
@@ -523,20 +538,22 @@ class BloomFilterProcessor:
                     line_clean = line.rstrip().lower()
                     self.stats["realwords_read"] += 1
 
-                    # Normalize and tokenize real word
-                    tokens = subtokens(
+                    # Normalize only (no tokenization) - treat each line as a single word
+                    # This gives curators control: one line = one bloom filter entry
+                    normalized_word = normalize_text(
                         line_clean, version=str(self.version), language=self.language
                     )
 
-                    # Apply exclusion list
-                    filtered_tokens = [t for t in tokens if t not in self.exclude_set]
+                    # Skip empty lines after normalization
+                    if not normalized_word:
+                        continue
 
-                    # Update word set and statistics
-                    self.words_set.update(filtered_tokens)
-                    self.stats["realwords_accepted"] += len(filtered_tokens)
-                    self.stats["realwords_nonwords_filtered"] += len(tokens) - len(
-                        filtered_tokens
-                    )
+                    # Apply exclusion list
+                    if normalized_word not in self.exclude_set:
+                        self.words_set.add(normalized_word)
+                        self.stats["realwords_accepted"] += 1
+                    else:
+                        self.stats["realwords_nonwords_filtered"] += 1
         except Exception as e:
             log.error(f"Error processing realword file {path}: {e}", exc_info=True)
             raise
@@ -546,9 +563,9 @@ class BloomFilterProcessor:
         Route file to appropriate processor based on file extension.
 
         Determines file type from extension (after removing .gz/.bz2 if present):
-        - .freq.tsv: Frequency file with <count>\\t<word> format
-        - .nw.txt: Non-word exclusion list
-        - Other: Real-word lexicon file
+        - .freq.tsv: Frequency file with <count>\\t<word> format (tokenized)
+        - .nw.txt: Non-word exclusion list (normalized only, NOT tokenized)
+        - Other: Real-word lexicon file (normalized only, NOT tokenized)
 
         Args:
             path: Path to input file, optionally compressed
