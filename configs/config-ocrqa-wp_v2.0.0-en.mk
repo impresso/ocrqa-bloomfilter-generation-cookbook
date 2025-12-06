@@ -43,9 +43,9 @@ FREQ_THRESHOLD_MODE := adaptive
 
 # English-specific thresholds (largest Wikipedia ~6.8M articles)
 # Most aggressive filtering due to very large corpus size
-MIN_FREQUENCY := 2
-ADAPTIVE_BASE_FREQ := 5000.0
-ADAPTIVE_EXPONENT := 2.0
+$(LANGUAGE)_MIN_FREQUENCY := 2
+$(LANGUAGE)_ADAPTIVE_BASE_FREQ := 4000.0
+$(LANGUAGE)_ADAPTIVE_EXPONENT := 2.72
 
 # Task and Model identifiers
 TASK := ocrqa
