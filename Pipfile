@@ -5,13 +5,17 @@ name = "pypi"
 
 [packages]
 python-dotenv = "*"
-smart-open = {extras = ["s3"]}
+smart-open = {extras = ["s3","zst"], version = "~=7.4"}
 pybloomfiltermmap3 = "*"
 jsonlines = "*"
 huggingface_hub = "*"
 boto3 = "==1.35.95"
 impresso-cookbook = {file = "cookbook/lib", editable = true}
-impresso-pipelines = {git = "https://github.com/impresso/impresso-pipelines.git", ref = "ocrqa-v2", extras = ["ocrqa"]}
+impresso-pipelines = {git = "https://github.com/impresso/impresso-pipelines.git", ref = "main", extras = ["ocrqa"]}
+# impresso-pipelines = {version="~=0.5",editabe=true}
+zstandard = "*"
+numpy = "*"
+
 [dev-packages]
 jupyter = "*"
 ipykernel = "*"
