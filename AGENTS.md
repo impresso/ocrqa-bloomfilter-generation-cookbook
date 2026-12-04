@@ -28,6 +28,8 @@ Four-repo ecosystem:
 | `build.d/`                         | Generated output (`.bloom`, `.bloom.json`, `.bloom.log`)       |
 | `tests/`                           | pytest test suite                                              |
 | `Makefile`                         | Orchestrates all workflows                                     |
+| `RELEASE_PROCESS.md`               | Versioning, verification and publishing of filters             |
+| `CHANGELOG.md`                     | Published filter versions                                      |
 
 ## Lexicon File Conventions
 
@@ -47,7 +49,7 @@ CFG=configs/config-ocrqa-wp_v2.0.0-fr.mk
 
 make CONFIG_LOCAL_MAKE=$CFG fr-bloom          # Build bloom filter
 make CONFIG_LOCAL_MAKE=$CFG USE_LOCAL_BLOOM=true extract-fr  # Test locally
-make CONFIG_LOCAL_MAKE=$CFG copy-bloom LANGUAGE=fr           # Deploy to HuggingFace
+make CONFIG_LOCAL_MAKE=$CFG deploy-fr-bloom                  # Deploy to HuggingFace
 make CONFIG_LOCAL_MAKE=$CFG extract-fr triage-fr             # Production use
 ```
 
@@ -57,8 +59,8 @@ make CONFIG_LOCAL_MAKE=$CFG extract-fr triage-fr             # Production use
 | --------------------- | --------------------- | -------------------------------------------------- |
 | `VERSION`             | `2.0.0`               | Release version                                    |
 | `FREQ_THRESHOLD_MODE` | `adaptive` / `legacy` | Threshold algorithm                                |
-| `ADAPTIVE_BASE_FREQ`  | `2500.0`              | Per-language power-law base (DE/FR: 2500, LB: 500) |
-| `FP_PROB`             | `0.00001`             | Bloom filter false positive probability            |
+| `{lang}_ADAPTIVE_BASE_FREQ` | `2500.0`        | Per-language power-law base (DE/FR: 2500, LB: 500, EN: 4000) |
+| `FP_PROB`             | `0.00005`             | Bloom filter false positive probability            |
 | `LANGUAGE`            | `fr`                  | Target language                                    |
 
 **Build output path pattern:**
@@ -83,6 +85,7 @@ Formula: `frequency_threshold = base_freq / (word_length ^ exponent)`
 - Short words (2-char) require ~125 occurrences at `base=2500`
 - Long words (15+ char) require only ~2 occurrences
 - Use `--frequency-threshold-mode legacy` for backward compatibility
+- Set thresholds as `{lang}_ADAPTIVE_BASE_FREQ` / `{lang}_ADAPTIVE_EXPONENT` (in configs: `$(LANGUAGE)_ADAPTIVE_*`). Unprefixed `ADAPTIVE_*` values are ignored by the build. Check `.bloom.json` for the values actually used.
 
 ## Tech Stack
 

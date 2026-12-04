@@ -82,8 +82,8 @@ USE_LOCAL_BLOOM ?= false
 
 ifeq ($(USE_LOCAL_BLOOM),true)
   # Local bloom filter path (built by this config)
-  # Path includes FP_PROB and ADAPTIVE_BASE_FREQ for reproducibility
-  OCRQA_BLOOMFILTERS_OPTION ?= build.d/fp_prob_$(FP_PROB)_base_$(ADAPTIVE_BASE_FREQ)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
+  # Path includes FP_PROB and $(LANGUAGE)_ADAPTIVE_BASE_FREQ for reproducibility
+  OCRQA_BLOOMFILTERS_OPTION ?= build.d/fp_prob_$(FP_PROB)_base_$($(LANGUAGE)_ADAPTIVE_BASE_FREQ)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
 else
   # Production HuggingFace bloom filter
   OCRQA_BLOOMFILTERS_OPTION ?= hf://impresso-project/OCR-quality-assessment-unigram/ocrqa-wp_v$(VERSION)-en.bloom
@@ -93,12 +93,11 @@ endif
 # English Threshold Details
 ###############################################################################
 #
-# English configuration (base=5000.0, exp=2.0, min=2):
+# English configuration (base=4000.0, exp=2.72, min=2):
 # Largest Wikipedia (~6.8M articles) - most aggressive filtering
-# - 1-char:  5000  | 2-char:  1250 | 3-char:  555  | 4-char:  312
-# - 5-char:  200   | 7-char:  102  | 10-char: 50   | 15-char: 22
-# - 20-char: 12    | 25-char: 8    | 30-char: 5    | 35-char: 4
-# - 40-char: 3     | 45+char: 2 (floor)
+# - 1-char:  4000  | 2-char:  607  | 3-char:  201  | 4-char:  92
+# - 5-char:  50    | 7-char:  20   | 10-char: 7    | 15-char: 2
+# - 20-char: 2     | 30-char: 2
 #
 # This calibration ensures the most aggressive filtering for the largest
 # English Wikipedia corpus, where low-frequency items are most likely errors.

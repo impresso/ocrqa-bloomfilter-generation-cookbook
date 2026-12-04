@@ -35,7 +35,7 @@ Configuration for building multiple languages at once (build settings only):
 **Complete French configuration with v2 normalization**
 
 - **Normalization**: v2 (OCR artifacts isolated as separate tokens)
-- **Threshold Mode**: Adaptive (base=4500.0, exp=2.0, min=2)
+- **Threshold Mode**: Adaptive (base=2500.0, exp=2.0, min=2)
 - **Pipeline Settings**: FedGazFr newspaper, French bloom filter selection
 - **Key Feature**: Toggle between local testing and production HuggingFace filters
 
@@ -44,7 +44,7 @@ Configuration for building multiple languages at once (build settings only):
 **Complete German configuration with v2 normalization**
 
 - **Normalization**: v2 (OCR artifacts isolated as separate tokens)
-- **Threshold Mode**: Adaptive (base=3500.0, exp=2.0, min=2)
+- **Threshold Mode**: Adaptive (base=2500.0, exp=2.0, min=2)
 - **Pipeline Settings**: FedGazDe newspaper, German bloom filter selection
 - **Key Feature**: Toggle between local testing and production HuggingFace filters
 
@@ -53,7 +53,7 @@ Configuration for building multiple languages at once (build settings only):
 **Complete English configuration with v2 normalization**
 
 - **Normalization**: v2 (OCR artifacts isolated as separate tokens)
-- **Threshold Mode**: Adaptive (base=5000.0, exp=2.0, min=2)
+- **Threshold Mode**: Adaptive (base=4000.0, exp=2.72, min=2)
 - **Pipeline Settings**: English bloom filter selection
 - **Key Feature**: Most aggressive filtering (largest Wikipedia corpus)
 
@@ -62,9 +62,24 @@ Configuration for building multiple languages at once (build settings only):
 **Complete Luxembourgish configuration with v2 normalization**
 
 - **Normalization**: v2 with Luxembourgish apostrophe handling
-- **Threshold Mode**: Adaptive (base=500.0, exp=1.5, min=2)
+- **Threshold Mode**: Adaptive (base=500.0, exp=2.0, min=2)
 - **Pipeline Settings**: Luxembourgish bloom filter selection
 - **Key Feature**: Gentlest filtering (smallest Wikipedia corpus)
+
+### Note: Per-Language Threshold Variables
+
+The Makefile passes only the per-language variables `{lang}_MIN_FREQUENCY`,
+`{lang}_ADAPTIVE_BASE_FREQ` and `{lang}_ADAPTIVE_EXPONENT` to the filter
+builder. Unprefixed `ADAPTIVE_BASE_FREQ` or `ADAPTIVE_EXPONENT` values in a
+config are ignored. The single-language configs therefore set
+`$(LANGUAGE)_ADAPTIVE_*`, and the local filter path for `USE_LOCAL_BLOOM=true`
+uses `$($(LANGUAGE)_ADAPTIVE_BASE_FREQ)`, so it always matches the build path.
+
+Before December 2026, the de, fr and lb configs set unprefixed values (fr 4500,
+lb exponent 1.5) that had no effect, and the `-all` config used other values
+(de 3500, fr 4500, en 5000, lb exponent 1.5). The published 2.0.0 filters were
+built with the Makefile defaults, which the configs now state explicitly:
+de/fr 2500.0 / 2.0, lb 500.0 / 2.0.
 
 ### Multi-Language Configs
 
@@ -106,7 +121,7 @@ make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk fr-bloom
 make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk USE_LOCAL_BLOOM=true extract-fr triage-fr
 
 # 3. Deploy to HuggingFace when ready
-make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk copy-bloom LANGUAGE=fr
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk deploy-fr-bloom
 
 # 4. Use production HuggingFace filter (default)
 make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk extract-fr triage-fr
@@ -162,10 +177,10 @@ make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk NEWSPAPER=EXP extrac
 
 ```bash
 # Deploy using language-specific config
-make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk copy-bloom LANGUAGE=fr
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk deploy-fr-bloom
 
 # Deploy all filters with multi-language config
-make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk all-copy-bloom
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk deploy-all-blooms
 ```
 
 ## Configuration Variables Reference
@@ -231,7 +246,7 @@ make CONFIG_LOCAL_MAKE=$CONFIG fr-bloom
 make CONFIG_LOCAL_MAKE=$CONFIG USE_LOCAL_BLOOM=true extract-fr
 
 # 3. Deploy
-make CONFIG_LOCAL_MAKE=$CONFIG copy-bloom LANGUAGE=fr
+make CONFIG_LOCAL_MAKE=$CONFIG deploy-fr-bloom
 
 # 4. Use in production
 make CONFIG_LOCAL_MAKE=$CONFIG extract-fr triage-fr
@@ -252,7 +267,7 @@ make CONFIG_LOCAL_MAKE=$CONFIG extract-fr triage-fr
 make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk all-blooms
 
 # Deploy all
-make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk all-copy-bloom
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk deploy-all-blooms
 ```
 
 ### Migration from cookbook-repo-addons

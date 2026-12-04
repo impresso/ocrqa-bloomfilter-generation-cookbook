@@ -11,7 +11,7 @@ jsonlines = "*"
 huggingface_hub = "*"
 boto3 = "==1.35.95"
 impresso-cookbook = {file = "cookbook/lib", editable = true}
-impresso-pipelines = {git = "https://github.com/impresso/impresso-pipelines.git", ref = "main", extras = ["ocrqa"]}
+impresso-pipelines = {git = "https://github.com/impresso/impresso-pipelines.git", ref = "v0.6.0.0", extras = ["ocrqa"]}  # pinned: defines the filters' normalization
 # impresso-pipelines = {version="~=0.5",editabe=true}
 zstandard = "*"
 numpy = "*"

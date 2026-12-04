@@ -1,0 +1,49 @@
+# Changelog
+
+Versions of the OCR QA Bloom filters (`ocrqa-wp_v{VERSION}-{lang}.bloom`),
+published in the HuggingFace repo
+[`impresso-project/OCR-quality-assessment-unigram`](https://huggingface.co/impresso-project/OCR-quality-assessment-unigram).
+See [RELEASE_PROCESS.md](RELEASE_PROCESS.md) for the version scheme.
+
+Dates are those of the HuggingFace commits. Versions before 2.0.1 were
+published before this release process existed: their files were updated in
+place after first publication, and they have no git tag in this repository.
+
+## Unreleased (2.0.1)
+
+Languages: de
+
+- Configs: threshold variables are now set per language
+  (`$(LANGUAGE)_ADAPTIVE_*`), so the configs build the published 2.0.0
+  parameters and the local test path matches the build path. Previously the
+  unprefixed values in the de/fr/lb configs were ignored, and the `-all` config
+  used different values. No change to the filter parameters.
+- Normalization: v2, `impresso-pipelines` pinned to `v0.6.0.0` in `Pipfile`
+  (previously installed from its `main` branch).
+- Lexicon: curated German real words (`lex/de/realwords.rw.txt`) and OCR
+  error non-words (`lex/de/ocr_errors.nw.txt`).
+
+## 2.0.0 — 2025-12-06
+
+Languages: de, fr, lb
+
+- Normalization v2: OCR artifacts are isolated as separate tokens (see
+  [NORMALIZATION_MIGRATION.md](NORMALIZATION_MIGRATION.md)).
+- Adaptive frequency thresholds, `FP_PROB=0.00005`, `min_frequency=2`.
+  Values from the `.bloom.json` files: de base 2500.0 / exponent 2.0
+  (890,956 entries), fr 2500.0 / 2.0 (866,860), lb 500.0 / 2.0 (251,359).
+- No English 2.0.0 filter was published.
+- First version with `.bloom.json` build metadata.
+
+## 1.0.6 — 2025-02-14
+
+Languages: de, fr
+
+- Normalization v1 (all punctuation becomes spaces). Legacy version.
+
+## 1.0.5 — 2025-03-01
+
+Languages: de, en, fr, lb
+
+- Normalization v1. Luxembourgish added 2025-02-27, including apostrophe
+  handling for old spelling; English added 2025-03-01.

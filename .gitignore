@@ -16,3 +16,15 @@ lb/*
  mallet-v7-test/*
 *.txt.new
 *.txt.old
+
+# Local scratch outputs (extract runs, samples)
+scratch/
+
+# Local source data
+data/
+wortschatz/
+
+# Rust build artifacts
+charfreq/target/
+charfreq/Cargo.lock
+lib/charfreq

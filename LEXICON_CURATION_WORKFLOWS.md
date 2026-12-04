@@ -126,7 +126,7 @@ Run OCR QA check on frequency dictionary:
 ```bash
 python lib/check_words_bloom.py \
     lex/fr/dewiki-20240520-wordfreq-case.freq.tsv.bz2 \
-    build.d/fp_prob_0.00005_base_4500.0/ocrqa-wp_v2.0.0-fr.bloom \
+    build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.0-fr.bloom \
     > fr-wiki-coverage.json
 ```
 
@@ -223,7 +223,7 @@ make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk fr-bloom
 # Retest coverage
 python lib/check_words_bloom.py \
     lex/fr/dewiki-20240520-wordfreq-case.freq.tsv.bz2 \
-    build.d/fp_prob_0.00005_base_4500.0/ocrqa-wp_v2.0.0-fr.bloom \
+    build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.0-fr.bloom \
     > fr-wiki-coverage-v2.json
 
 # Compare improvements
@@ -322,7 +322,7 @@ python lib/check_words_bloom.py <freq_file> <bloom_filter> > coverage.json
 # 1. Test current coverage (Workflow B)
 python lib/check_words_bloom.py \
     lex/fr/frwiki-frequencies.jsonl.bz2 \
-    build.d/fp_prob_0.00005_base_4500.0/ocrqa-wp_v2.0.0-fr.bloom \
+    build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.0-fr.bloom \
     > coverage-before.json
 
 # 2. Extract production unknowns (Workflow A)
@@ -339,7 +339,7 @@ make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk fr-bloom
 # 5. Validate improvement (Workflow B)
 python lib/check_words_bloom.py \
     lex/fr/frwiki-frequencies.jsonl.bz2 \
-    build.d/fp_prob_0.00005_base_4500.0/ocrqa-wp_v2.0.0-fr.bloom \
+    build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.0-fr.bloom \
     > coverage-after.json
 
 # 6. Compare
@@ -348,7 +348,7 @@ echo "After:  $(jq '.unknowns | length' coverage-after.json) unknowns"
 
 # 7. Deploy to production
 make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk \
-     copy-bloom LANGUAGE=fr
+     deploy-fr-bloom
 ```
 
 ---

@@ -2,125 +2,49 @@
 """
 Test script demonstrating OCR artifact detection improvements.
 
-This script shows how the updated normalization approach preserves OCR artifact
-characters as separate tokens, enabling better error detection in OCR QA workflows.
+Normalization v2 keeps OCR artifact characters and punctuation as separate,
+lowercased tokens, so that artifacts show up as unknown words in OCR QA.
 """
 
-from lib.ocrqa_normalization import subtokens
+from functools import partial
+
+import pytest
+
+from impresso_pipelines.ocrqa.ocrqa_pipeline import subtokens as _subtokens
+
+# OCR artifact preservation is the behavior of normalization v2
+subtokens = partial(_subtokens, version="2")
 
 
-def test_artifact_preservation():
-    """Test that OCR artifacts are preserved as separate tokens."""
-    test_cases = [
-        # (input, expected_tokens, description)
-        (
-            "hello~world",
-            ["hello", "~", "world"],
-            "Tilde artifact isolated",
-        ),
-        (
-            "test|||here",
-            ["test", "|||", "here"],
-            "Consecutive pipes kept together",
-        ),
-        (
-            "foo|~|bar",
-            ["foo", "|", "~", "|", "bar"],
-            "Different artifacts separated",
-        ),
-        (
-            "word§section",
-            ["word", "§", "section"],
-            "Section symbol isolated",
-        ),
-        (
-            "price£100",
-            ["price", "£", "000"],
-            "Pound sign isolated",
-        ),
-        (
-            "foo^bar",
-            ["foo", "^", "bar"],
-            "Caret isolated",
-        ),
-        (
-            "under_score",
-            ["under", "_", "score"],
-            "Underscore isolated",
-        ),
-        (
-            "test¦broken",
-            ["test", "¦", "broken"],
-            "Broken bar isolated",
-        ),
-    ]
+ARTIFACT_CASES = [
+    ("hello~world", ["hello", "~", "world"]),  # tilde isolated
+    ("test|||here", ["test", "|||", "here"]),  # consecutive pipes kept together
+    ("foo|~|bar", ["foo", "|", "~", "|", "bar"]),  # different artifacts separated
+    ("word§section", ["word", "§", "section"]),  # section symbol isolated
+    ("price£100", ["price", "£", "000"]),  # pound sign isolated, digits to 0
+    ("foo^bar", ["foo", "^", "bar"]),  # caret isolated
+    ("under_score", ["under", "_", "score"]),  # underscore isolated
+    ("test¦broken", ["test", "¦", "broken"]),  # broken bar isolated
+]
 
-    print("=" * 70)
-    print("OCR Artifact Preservation Tests")
-    print("=" * 70)
-    print()
-
-    all_passed = True
-    for input_text, expected, description in test_cases:
-        result = subtokens(input_text)
-        passed = result == expected
-        all_passed = all_passed and passed
-
-        status = "✅ PASS" if passed else "❌ FAIL"
-        print(f"{status}: {description}")
-        print(f"  Input:    {input_text!r}")
-        print(f"  Expected: {expected}")
-        print(f"  Got:      {result}")
-        print()
-
-    return all_passed
+PUNCTUATION_CASES = [
+    ("Hello, World!", ["hello", ",", "world", "!"]),
+    ("(test)", ["(", "test", ")"]),
+    ('He said "hello"', ["he", "said", '"', "hello", '"']),
+    ("price: $100", ["price", ":", "$", "000"]),
+]
 
 
-def test_normal_punctuation_removal():
-    """Test that normal punctuation is still replaced with spaces."""
-    test_cases = [
-        # (input, expected_subtokens, description)
-        (
-            "Hello, World!",
-            ["Hello", "World"],
-            "Commas and exclamation removed",
-        ),
-        (
-            "(test)",
-            ["test"],
-            "Parentheses removed",
-        ),
-        (
-            'He said "hello"',
-            ["He", "said", "hello"],
-            "Quotes removed",
-        ),
-        (
-            "price: $100",
-            ["price", "$000"],
-            "Colon removed, dollar preserved as artifact",
-        ),
-    ]
+@pytest.mark.parametrize("text,expected", ARTIFACT_CASES)
+def test_artifact_preservation(text, expected):
+    """OCR artifacts become separate tokens."""
+    assert subtokens(text) == expected
 
-    print("=" * 70)
-    print("Normal Punctuation Removal Tests")
-    print("=" * 70)
-    print()
 
-    all_passed = True
-    for input_text, expected, description in test_cases:
-        result = subtokens(input_text)
-        passed = result == expected
-        all_passed = all_passed and passed
-
-        status = "✅ PASS" if passed else "❌ FAIL"
-        print(f"{status}: {description}")
-        print(f"  Input:    {input_text!r}")
-        print(f"  Expected: {expected}")
-        print(f"  Got:      {result}")
-        print()
-
-    return all_passed
+@pytest.mark.parametrize("text,expected", PUNCTUATION_CASES)
+def test_punctuation_tokenization(text, expected):
+    """v2 lowercases and keeps ordinary punctuation as separate tokens."""
+    assert subtokens(text) == expected
 
 
 def demonstrate_ocr_qa_benefit():
@@ -160,22 +84,4 @@ def demonstrate_ocr_qa_benefit():
 
 
 if __name__ == "__main__":
-    print("\n")
-    print("=" * 70)
-    print("OCR Artifact Detection Test Suite")
-    print("=" * 70)
-    print()
-
-    passed_artifact = test_artifact_preservation()
-    passed_punctuation = test_normal_punctuation_removal()
     demonstrate_ocr_qa_benefit()
-
-    print("=" * 70)
-    print("Summary")
-    print("=" * 70)
-    if passed_artifact and passed_punctuation:
-        print("✅ All tests passed!")
-        exit(0)
-    else:
-        print("❌ Some tests failed")
-        exit(1)

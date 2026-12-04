@@ -22,7 +22,7 @@ make CONFIG_LOCAL_MAKE=$CFG fr-bloom
 make CONFIG_LOCAL_MAKE=$CFG USE_LOCAL_BLOOM=true extract-fr
 
 # 3. Deploy to HuggingFace Bloom filter repository
-make CONFIG_LOCAL_MAKE=$CFG copy-bloom LANGUAGE=fr
+make CONFIG_LOCAL_MAKE=$CFG deploy-fr-bloom
 
 # 4. Use in production
 make CONFIG_LOCAL_MAKE=$CFG extract-fr triage-fr
@@ -73,14 +73,14 @@ The dictionaries include the following metadata:
 - **Language:** Supported languages include English (`en`), French (`fr`), German (`de`), and Luxembourgish (`lb`).
 - **Model Name:** `ocrqa-wp` is the model identifier (OCR QA - Word Probability).
 - **False Positive Probability:** Configurable, typically `0.00001` (1 in 100,000) or `0.00005`.
-- **Adaptive Base Frequency:** Language-specific threshold calibration (e.g., 4500.0 for French, 500.0 for Luxembourgish).
+- **Adaptive Base Frequency:** Language-specific threshold calibration (e.g., 2500.0 for French, 500.0 for Luxembourgish).
 
 File path examples:
 
 ```
-build.d/fp_prob_0.00005_base_4500.0/ocrqa-wp_v2.0.0-fr.bloom      # v2 French bloom filter
-build.d/fp_prob_0.00005_base_4500.0/ocrqa-wp_v2.0.0-fr.bloom.log  # Build log
-build.d/fp_prob_0.00005_base_4500.0/ocrqa-wp_v2.0.0-fr.bloom.json # Metadata file
+build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.0-fr.bloom      # v2 French bloom filter
+build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.0-fr.bloom.log  # Build log
+build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.0-fr.bloom.json # Metadata file
 ```
 
 The build directory structure includes both `FP_PROB` and `ADAPTIVE_BASE_FREQ` to ensure different threshold configurations can coexist without conflicts. The bloom filters include comprehensive metadata JSON files documenting all build parameters for reproducibility.
@@ -207,23 +207,23 @@ make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk extract-fr triage-fr
 
 - **`configs/config-ocrqa-wp_v2.0.0-fr.mk`**: Complete French configuration
 
-  - Build settings: VERSION=2.0.0, adaptive thresholds (base=4500, exp=2.0)
+  - Build settings: VERSION=2.0.0, adaptive thresholds (base=2500, exp=2.0)
   - Pipeline settings: FedGazFr newspaper, French bloom filter selection
   - Toggle: `USE_LOCAL_BLOOM=true` for testing, `false` for production (default)
 
 - **`configs/config-ocrqa-wp_v2.0.0-de.mk`**: Complete German configuration
 
-  - Build settings: VERSION=2.0.0, adaptive thresholds (base=3500, exp=2.0)
+  - Build settings: VERSION=2.0.0, adaptive thresholds (base=2500, exp=2.0)
   - Pipeline settings: FedGazDe newspaper, German bloom filter selection
   - Toggle: `USE_LOCAL_BLOOM=true` for testing
 
 - **`configs/config-ocrqa-wp_v2.0.0-en.mk`**: Complete English configuration
 
-  - Build settings: VERSION=2.0.0, adaptive thresholds (base=5000, exp=2.0)
+  - Build settings: VERSION=2.0.0, adaptive thresholds (base=4000, exp=2.72)
   - Most aggressive filtering (largest Wikipedia corpus)
 
 - **`configs/config-ocrqa-wp_v2.0.0-lb.mk`**: Complete Luxembourgish configuration
-  - Build settings: VERSION=2.0.0, adaptive thresholds (base=500, exp=1.5)
+  - Build settings: VERSION=2.0.0, adaptive thresholds (base=500, exp=2.0)
   - Gentlest filtering (smallest Wikipedia corpus)
   - Luxembourgish-specific apostrophe handling
 
@@ -278,13 +278,18 @@ Override specific variables on the command line:
 make NORMALIZATION_VERSION=1 de-bloom
 
 # Adjust filtering aggressiveness
-make ADAPTIVE_BASE_FREQ=200 ADAPTIVE_EXPONENT=1.5 de-bloom
+make de_ADAPTIVE_BASE_FREQ=200 de_ADAPTIVE_EXPONENT=1.5 de-bloom
 
 # Build with specific output version
 make VERSION=2.0.1 all-blooms
 ```
 
 For complete details, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Releases
+
+Filter versions and their changes are listed in [CHANGELOG.md](CHANGELOG.md).
+To publish a new version, follow [RELEASE_PROCESS.md](RELEASE_PROCESS.md).
 
 ## Contributing
 

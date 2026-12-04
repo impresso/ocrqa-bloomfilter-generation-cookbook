@@ -1,5 +1,8 @@
 # Migration Guide: Using impresso-pipelines Normalization in Bloom Filter Creation
 
+> **Status:** completed. `lib/ocrqa_normalization.py` has been removed; the
+> builder and the tests use `impresso_pipelines.ocrqa.ocrqa_pipeline`.
+
 ## Summary
 
 The local `lib/ocrqa_normalization.py` implements **v2 normalization** implicitly. To support both v1 and v2 Bloom filter creation using the canonical normalization functions from `impresso-pipelines`, we need to:

@@ -77,8 +77,7 @@ The project integrates with:
 ```
 ocr-qa-lex-generation/
 ├── lib/                              # Core library code
-│   ├── ocrqa_create_bloom_filter.py # Main bloom filter creation script
-│   └── ocrqa_normalization.py       # Legacy normalization (deprecated)
+│   └── ocrqa_create_bloom_filter.py # Main bloom filter creation script
 ├── lex/                              # Lexicon files by language
 │   ├── de/                          # German lexicons
 │   ├── fr/                          # French lexicons
