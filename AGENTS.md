@@ -79,14 +79,11 @@ build.d/fp_prob_{FP_PROB}_base_{ADAPTIVE_BASE_FREQ}/ocrqa-wp_v{VERSION}-{lang}.b
 
 ## Adaptive Frequency Thresholds
 
-Current default: **quadratic decay** (`exponent=2.0`).
-
-Formula: `frequency_threshold = base_freq / (word_length ^ exponent)`
-
-- Short words (2-char) require 625 occurrences at `base=2500`
-- Long words (15+ char) require only ~2 occurrences
-- Use `--frequency-threshold-mode legacy` for backward compatibility
-- Set thresholds as `{lang}_ADAPTIVE_BASE_FREQ` / `{lang}_ADAPTIVE_EXPONENT` (in configs: `$(LANGUAGE)_ADAPTIVE_*`). Unprefixed `ADAPTIVE_*` values are ignored by the build. Check `.bloom.json` for the values actually used.
+`threshold = max(min_freq, int(base_freq / word_length^exponent))`. Set it per
+language as `{lang}_ADAPTIVE_BASE_FREQ` / `{lang}_ADAPTIVE_EXPONENT` /
+`{lang}_MIN_FREQUENCY` (in configs: `$(LANGUAGE)_ADAPTIVE_*`); unprefixed
+`ADAPTIVE_*` values are ignored. Check `.bloom.json` for the values actually
+used. Details: `docs/ADAPTIVE_FREQUENCY_THRESHOLD.md`, `docs/MAKEFILE_GUIDE.md`.
 
 ## Tech Stack
 

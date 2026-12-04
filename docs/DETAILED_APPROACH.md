@@ -1,10 +1,10 @@
 # Detailed Approach: Wikipedia-Based Bloom Filters for OCR QA
 
-## Talk Purpose
+## Purpose
 
 This document explains the approach used in this repository to build compact
-language dictionaries for OCR quality assessment. It is written as source
-material for a presentation: each major section can become one or more slides.
+language dictionaries for OCR quality assessment. A slide outline
+for a talk is in [history/TALK_SLIDE_OUTLINE.md](history/TALK_SLIDE_OUTLINE.md).
 
 The central idea is:
 
@@ -229,7 +229,7 @@ the approximate thresholds are:
 
 | Word length | Required frequency | Interpretation |
 | ----------- | ------------------ | -------------- |
-| 1 | special single-char rule | very strict |
+| 1 | 2500 | very strict |
 | 2 | 625 | extremely strict |
 | 3 | 277 | very strict |
 | 4 | 156 | strict |
@@ -256,20 +256,17 @@ French, or English Wikipedia.
 The filter is built separately for each language because the available Wikipedia
 corpus size and language morphology differ.
 
-Configuration files under `configs/` define language-specific parameters. The
-current v2 configurations include:
+The values of the published 2.0.0 filters (set in
+`configs/config-ocrqa-wp_v2.0.0-*.mk`):
 
 | Language | Typical source | Base frequency | Exponent | Rationale |
 | -------- | -------------- | -------------- | -------- | --------- |
-| German (`de`) | large Wikipedia | around `2500.0` | `2.0` | aggressive enough for a large corpus, but allows compounds |
-| French (`fr`) | large Wikipedia | around `4500.0` | `2.0` | stricter due to large corpus and many short function words |
-| English (`en`) | largest Wikipedia | around `4000.0` to `5000.0` | `2.0` or steeper in some configs | strong filtering because data is abundant |
-| Luxembourgish (`lb`) | small Wikipedia | around `500.0` | `1.5` or `2.0` depending on config | gentler filtering because valid words have fewer observations |
+| German (`de`) | large Wikipedia | `2500.0` | `2.0` | aggressive enough for a large corpus, but allows compounds |
+| French (`fr`) | large Wikipedia | `2500.0` | `2.0` | same calibration as German |
+| English (`en`) | largest Wikipedia | `4000.0` | `2.72` | strong filtering because data is abundant (not published) |
+| Luxembourgish (`lb`) | small Wikipedia | `500.0` | `2.0` | gentler filtering because valid words have fewer observations |
 
-The exact committed configuration should be checked in the language-specific
-`configs/config-ocrqa-wp_v2.0.0-*.mk` file when preparing final slides.
-
-The important presentation point is not one magic number. The important point is
+The point is not one magic number, but
 that the threshold is calibrated to the evidence available per language.
 
 ---
@@ -588,160 +585,6 @@ build.d/fp_prob_{FP_PROB}_base_{ADAPTIVE_BASE_FREQ}/ocrqa-wp_v{VERSION}-{lang}.b
 
 This prevents different experimental configurations from overwriting each
 other.
-
----
-
-## Suggested Presentation Structure
-
-### Slide 1: Title
-
-Wikipedia-Based Bloom Filters for OCR Quality Assessment
-
-Key message:
-
-> We use Wikipedia as large-scale vocabulary evidence, then adapt it for
-> historical OCR with frequency decay and curated control lists.
-
-### Slide 2: The OCR QA Problem
-
-Show examples of OCR tokens:
-
-- valid word;
-- historical spelling;
-- rare compound;
-- OCR artifact;
-- systematic OCR error.
-
-Explain that the pipeline needs fast known/unknown classification at scale.
-
-### Slide 3: Bloom Filters in Plain Language
-
-Use the checklist metaphor:
-
-- compact memory structure;
-- answers "probably present" or "definitely absent";
-- no false negatives for inserted words;
-- small configurable false-positive rate.
-
-### Slide 4: Why Wikipedia?
-
-Explain:
-
-- multilingual;
-- broad coverage;
-- frequency evidence;
-- not perfect, therefore filtered and curated.
-
-### Slide 5: Why Frequency Alone Is Not Enough
-
-Contrast:
-
-- short tokens need strong evidence;
-- long tokens can be valid even when rare.
-
-Introduce the adaptive threshold.
-
-### Slide 6: Frequency Decay Function
-
-Show:
-
-```text
-threshold(length) = max(min_frequency, base_frequency / length^exponent)
-```
-
-Explain each parameter:
-
-- `base_frequency`: overall strictness;
-- `exponent`: how quickly strictness decays with length;
-- `min_frequency`: lower floor;
-- special single-character threshold.
-
-### Slide 7: Threshold Table
-
-Show a table for one language, for example German with base `2500` and exponent
-`2.0`.
-
-Point out:
-
-- two-letter tokens must be frequent;
-- long tokens can enter with low frequency;
-- this encodes practical OCR risk.
-
-### Slide 8: Language Calibration
-
-Show that German, French, English, and Luxembourgish differ.
-
-Main point:
-
-> A large Wikipedia supports aggressive thresholds; a small Wikipedia needs
-> gentler thresholds.
-
-### Slide 9: Curated Lists
-
-Show the three source categories:
-
-- `*.freq.tsv.bz2`: Wikipedia evidence;
-- `*.rw.txt`: force include;
-- `*.nw.txt`: force exclude.
-
-Explain that the final filter is controlled, not blindly generated.
-
-### Slide 10: Real-Word Lists
-
-Explain:
-
-- historical spellings;
-- morphology;
-- rare valid words;
-- manually curated corrections.
-
-Main point:
-
-> Real-word lists protect valid language from being treated as OCR noise.
-
-### Slide 11: Non-Word Lists
-
-Explain:
-
-- OCR artifacts;
-- systematic false positives;
-- real-word-like OCR errors.
-
-Main point:
-
-> Non-word lists stop frequent OCR errors from becoming accepted vocabulary.
-
-### Slide 12: Iterative Triage Loop
-
-Show:
-
-```text
-unknown words -> human decision -> rw/nw/unclear -> rebuild
-```
-
-Explain that the filter improves with production feedback.
-
-### Slide 13: Reproducibility
-
-Show:
-
-- `.bloom`
-- `.bloom.json`
-- `.bloom.log`
-
-Main point:
-
-> The filter is a versioned artifact with documented assumptions.
-
-### Slide 14: Final Takeaway
-
-Summarize:
-
-- Bloom filters make lookup fast and compact.
-- Wikipedia provides scalable vocabulary evidence.
-- Adaptive frequency decay handles word-length risk.
-- Curated lists adapt the generic source to historical OCR.
-- Metadata and versioning make the result reproducible.
 
 ---
 
