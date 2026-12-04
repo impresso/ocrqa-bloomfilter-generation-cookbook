@@ -32,7 +32,7 @@ make CONFIG_LOCAL_MAKE=$CFG extract-fr triage-fr
 
 See [configs/README.md](configs/README.md) for complete documentation.
 
-## New Feature: Adaptive Frequency Thresholds (v1.2 - Aggressive)
+## Adaptive Frequency Thresholds
 
 The bloom filter generation now supports **adaptive frequency thresholds** that adjust based on word length, following linguistic principles from Zipf's law. The defaults are optimized for **Wikipedia-scale corpora** based on empirical analysis of real German Wikipedia frequencies.
 
@@ -58,11 +58,12 @@ python lib/ocrqa_create_bloom_filter.py -o lexicon.bloom \
     --frequency-threshold-mode legacy input.freq.tsv words.rw.txt
 ```
 
-**Documentation:**
+Write all words of the filter to a sorted text file with `--log-lexicon FILE`
+(the Makefile does this by default: `*.bloom.lexicon.txt`).
 
-- [SUMMARY_v1.2.md](SUMMARY_v1.2.md) - Quick overview
-- [AGGRESSIVE_THRESHOLDS_UPDATE.md](AGGRESSIVE_THRESHOLDS_UPDATE.md) - Full rationale
-- [ADAPTIVE_FREQUENCY_THRESHOLD.md](ADAPTIVE_FREQUENCY_THRESHOLD.md) - Complete guide
+**Documentation:** [docs/ADAPTIVE_FREQUENCY_THRESHOLD.md](docs/ADAPTIVE_FREQUENCY_THRESHOLD.md)
+(method), [docs/MAKEFILE_GUIDE.md](docs/MAKEFILE_GUIDE.md) (variables and
+per-language values).
 
 ## Metadata and Structure
 
@@ -165,7 +166,7 @@ This repository supports two complementary workflows for developing and curating
 
 Both workflows use the same interactive curation tools to classify words into different lexicon categories (real words, OCR errors, old spellings, etc.).
 
-**📖 See [LEXICON_CURATION_WORKFLOWS.md](LEXICON_CURATION_WORKFLOWS.md) for detailed documentation** of both approaches, including:
+**📖 See [docs/LEXICON_CURATION_WORKFLOWS.md](docs/LEXICON_CURATION_WORKFLOWS.md) for detailed documentation** of both approaches, including:
 
 - Complete workflow descriptions
 - Command examples for each approach
@@ -285,6 +286,20 @@ make VERSION=2.0.1 all-blooms
 ```
 
 For complete details, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Documentation
+
+| Document                                                                 | Content                                          |
+| ------------------------------------------------------------------------ | ------------------------------------------------ |
+| [docs/MAKEFILE_GUIDE.md](docs/MAKEFILE_GUIDE.md)                         | Build targets and variables                      |
+| [docs/ADAPTIVE_FREQUENCY_THRESHOLD.md](docs/ADAPTIVE_FREQUENCY_THRESHOLD.md) | Length-based frequency thresholds            |
+| [docs/LEXICON_CURATION_WORKFLOWS.md](docs/LEXICON_CURATION_WORKFLOWS.md) | Finding and curating unknown words               |
+| [docs/CHECK_WORDS_BLOOM.md](docs/CHECK_WORDS_BLOOM.md)                   | Checking words and texts against a filter        |
+| [docs/EXTRACT_CANONICAL_TEXT.md](docs/EXTRACT_CANONICAL_TEXT.md)         | Extracting text from canonical page data         |
+| [docs/REPOSITORY_OVERVIEW.md](docs/REPOSITORY_OVERVIEW.md)               | The four related repositories                    |
+| [docs/DETAILED_APPROACH.md](docs/DETAILED_APPROACH.md)                   | The overall approach (talk material)             |
+| [configs/README.md](configs/README.md)                                   | Config files                                     |
+| [docs/history/](docs/history/)                                           | Development notes; may not match the current state |
 
 ## Releases
 

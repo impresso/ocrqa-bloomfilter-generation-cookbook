@@ -383,6 +383,6 @@ make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk \
 ## See Also
 
 - `cookbook-repo-addons/triage.mk` - Makefile targets for curation workflow
-- `TRIAGE_SIMPLIFICATION_COMPLETE.md` - Documentation of triage improvements
-- `configs/README.md` - Configuration file documentation
-- `README.md` - Main project documentation
+- [history/TRIAGE_SIMPLIFICATION_COMPLETE.md](history/TRIAGE_SIMPLIFICATION_COMPLETE.md) - Documentation of triage improvements
+- [configs/README.md](../configs/README.md) - Configuration file documentation
+- [README.md](../README.md) - Main project documentation

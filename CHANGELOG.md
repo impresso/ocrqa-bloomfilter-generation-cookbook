@@ -28,7 +28,7 @@ Languages: de
 Languages: de, fr, lb
 
 - Normalization v2: OCR artifacts are isolated as separate tokens (see
-  [NORMALIZATION_MIGRATION.md](NORMALIZATION_MIGRATION.md)).
+  [docs/history/NORMALIZATION_MIGRATION.md](docs/history/NORMALIZATION_MIGRATION.md)).
 - Adaptive frequency thresholds, `FP_PROB=0.00005`, `min_frequency=2`.
   Values from the `.bloom.json` files: de base 2500.0 / exponent 2.0
   (890,956 entries), fr 2500.0 / 2.0 (866,860), lb 500.0 / 2.0 (251,359).

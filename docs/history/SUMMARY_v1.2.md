@@ -113,7 +113,7 @@ python ocrqa_create_bloom_filter.py -o lexicon.bloom \
 ## 📝 Documentation
 
 - [AGGRESSIVE_THRESHOLDS_UPDATE.md](AGGRESSIVE_THRESHOLDS_UPDATE.md) - Full rationale
-- [ADAPTIVE_FREQUENCY_THRESHOLD.md](ADAPTIVE_FREQUENCY_THRESHOLD.md) - Complete guide
+- [ADAPTIVE_FREQUENCY_THRESHOLD.md](../ADAPTIVE_FREQUENCY_THRESHOLD.md) - Complete guide
 - [test_new_aggressive_thresholds.py](test_new_aggressive_thresholds.py) - Validation script
 
 ## 🎯 Conclusion

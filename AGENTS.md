@@ -28,6 +28,7 @@ Four-repo ecosystem:
 | `build.d/`                         | Generated output (`.bloom`, `.bloom.json`, `.bloom.log`)       |
 | `tests/`                           | pytest test suite                                              |
 | `Makefile`                         | Orchestrates all workflows                                     |
+| `docs/`                            | Reference docs; `docs/history/` holds development notes        |
 | `RELEASE_PROCESS.md`               | Versioning, verification and publishing of filters             |
 | `CHANGELOG.md`                     | Published filter versions                                      |
 

@@ -136,8 +136,8 @@ Change the current version in every place that names it:
 - `OCR-quality-assessment-unigram/README.md` (available files, recommended
   version, usage examples).
 
-For a major release, also update `NORMALIZATION_MIGRATION.md`
-and summarize the migration in the changelog entry.
+For a major release, describe the migration for consumers in the changelog
+entry.
 
 ## Publishing
 
