@@ -56,7 +56,7 @@ python lib/check_words_bloom.py s3://bucket/file.jsonl.bz2 lexicon.bloom > resul
 python lib/check_words_bloom.py input.jsonl.bz2 lexicon.bloom --pretty > results.json
 ```
 
-### Text Mode (New!)
+### Text Mode
 
 Process raw text files line by line with automatic word tokenization and subtokenization:
 
@@ -113,7 +113,7 @@ Example from actual data:
 {"id": "DTT-1935-11-20-a-i0015", "freqs": {"der": 49, "die": 48, "und": 25, ".": 45, ...}}
 ```
 
-### Text Format (New!)
+### Text Format
 
 Plain text with words separated by whitespace (spaces, tabs, newlines):
 
@@ -205,9 +205,10 @@ Most frequent unknown: 'xyz' (123)
 positional arguments:
   input_file           Path to input file: JSONL (BZ2-compressed) or raw text
                        (can be S3 path)
-  bloom_filter         Path to bloom filter file
+  bloom_filter         Path to bloom filter file: local path, HuggingFace URL,
+                       or hf://org/repo@revision/file.bloom
 
-optional arguments:
+options:
   -h, --help           show this help message and exit
   --mode {jsonl,text}  Input file mode: 'jsonl' for JSONL frequency files
                        (default), 'text' for raw text files
@@ -377,18 +378,6 @@ The text mode implementation uses an intelligent caching strategy:
 - This dramatically reduces bloom filter lookups for large files
 
 Example: Processing a 1GB text file with 100M words but only 500K unique tokens will result in just 500K bloom filter queries instead of 100M.
-
-## Command-Line Options
-
-```
-positional arguments:
-  input_file      Path to BZ2-compressed JSONL file (can be S3 path)
-  bloom_filter    Path to bloom filter file
-
-optional arguments:
-  -h, --help      show this help message and exit
-  --pretty        Pretty-print JSON output
-```
 
 ## Error Handling
 

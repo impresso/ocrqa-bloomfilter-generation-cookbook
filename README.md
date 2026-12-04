@@ -39,9 +39,7 @@ The bloom filter generation now supports **adaptive frequency thresholds** that 
 **Key features:**
 
 - 🎯 **Quadratic decay** (exponent=2.0): aggressive filtering for short words
-- 📊 **Data-driven defaults**: validated against German Wikipedia top 37 words (all pass)
-- 🔧 **Smooth transition**: 2-char needs 125 occurrences, 15+ char needs only 2
-- ✅ **Optimized for OCR QA**: filters 60-80% more short-word OCR noise vs previous versions
+- 🔧 **Smooth transition**: with base 2500 (de, fr), 2-char words need 625 occurrences, 30+ char words only 2
 
 **Quick start:**
 
@@ -121,10 +119,11 @@ ocr-qa-lex-generation/
 ├── lex/                      # Lexicon files
 │   ├── en/                   # English language
 │   ├── fr/                   # French language
-│   └── de/                   # German language
+│   ├── de/                   # German language
+│   └── lb/                   # Luxembourgish language
 ├── tests/                    # Test suite
 ├── cookbook/                 # Submodule with make build recipes
-├── cookbook-repo-addons/     # Project-specific make recipes (see MIGRATION.md)
+├── cookbook-repo-addons/     # Project-specific make recipes
 ├── Makefile                  # Project build file
 ├── Pipfile                   # Python dependency management
 ├── Pipfile.lock              # Exact dependency versions

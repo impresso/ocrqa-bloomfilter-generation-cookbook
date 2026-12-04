@@ -168,7 +168,7 @@ sorted_files = sorted(
 
 - OCR artifacts isolated as separate tokens
 - Example: `"hello~world"` → `['hello', '~', 'world']`
-- Luxembourgish apostrophe preservation: `"ge'nt"` → `["ge'nt"]` (with `language="lb"`)
+- Lowercased; word-internal apostrophes kept for all languages: `"ge'nt"` → `["ge'nt"]`
 
 #### 4. Frequency Thresholds
 
@@ -245,7 +245,7 @@ make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v1.0.6-all.mk de-bloom
 ```bash
 # Build German bloom filter with custom parameters
 python3 lib/ocrqa_create_bloom_filter.py \
-    --version 2.0.0 \
+    --version 2 \
     --language de \
     -p 0.00001 \
     --frequency-threshold-mode adaptive \
@@ -392,7 +392,7 @@ def test_new_feature(self, temp_dir, sample_freq_file):
     processor = BloomFilterProcessor(
         input_files=[sample_freq_file],
         bloom_path=bloom_path,
-        version="2.0.0",
+        version="2",
         # ... new parameters
     )
     processor.run()
@@ -438,7 +438,7 @@ def process_file(
 
     Args:
         path: Path to the input file
-        version: Normalization version (e.g., "2.0.0")
+        version: Normalization version ("1" or "2")
         language: Optional language code for special handling
 
     Raises:
@@ -564,7 +564,7 @@ If your language needs special handling (like Luxembourgish apostrophes):
    # Test with language parameter
    pipenv run python -c "
    from impresso_pipelines.ocrqa.ocrqa_pipeline import subtokens
-   print(subtokens('test-word', version='2.0.0', language='XX'))
+   print(subtokens('test-word', version='2', language='XX'))
    "
    ```
 
@@ -644,16 +644,11 @@ The project uses semantic versioning: `MAJOR.MINOR.PATCH`
 
 ### Normalization Versions
 
-Normalization versions are separate from project versions:
+The normalization version is separate from the filter version: `1` (legacy,
+all punctuation → spaces; filters 1.0.x) or `2` (OCR artifacts isolated;
+filters 2.0.x). Set it with `--version 1|2` or `NORMALIZATION_VERSION`.
 
-- **v1.x.x**: Legacy normalization (all punctuation → spaces)
-- **v2.x.x**: Modern normalization (OCR artifacts isolated)
-
-When creating bloom filters, specify the normalization version:
-
-```bash
---version 2.0.0  # Use v2 normalization
-```
+Filter versions and releases: see [RELEASE_PROCESS.md](RELEASE_PROCESS.md).
 
 ## Troubleshooting
 
@@ -677,24 +672,24 @@ pipenv install --dev
 
 ```bash
 # Solution: Verify version parameter
-python3 lib/ocrqa_create_bloom_filter.py --version 2.0.0 ...
+python3 lib/ocrqa_create_bloom_filter.py --version 2 ...
 ```
 
-**Issue: Luxembourgish apostrophes not preserved**
+**Issue: Apostrophe words (e.g. `ge'nt`) are split**
 
 ```bash
-# Solution: Specify language parameter
-python3 lib/ocrqa_create_bloom_filter.py --version 2.0.0 --language lb ...
+# Solution: Use normalization v2, which keeps word-internal apostrophes
+python3 lib/ocrqa_create_bloom_filter.py --version 2 --language lb ...
 ```
 
 **Issue: impresso-pipelines dependency not found**
 
 ```bash
-# Solution: Check Pipfile has correct branch reference
-impresso-pipelines = {git = "https://github.com/impresso/impresso-pipelines.git", ref = "ocrqa-v2", extras = ["ocrqa"]}
+# Solution: Check the pinned tag in the Pipfile
+impresso-pipelines = {git = "https://github.com/impresso/impresso-pipelines.git", ref = "v0.6.0.0", extras = ["ocrqa"]}
 
-# Then reinstall
-pipenv install
+# Then install exactly the locked versions (do not run `pipenv lock`)
+pipenv sync --dev
 ```
 
 ### Getting Help
