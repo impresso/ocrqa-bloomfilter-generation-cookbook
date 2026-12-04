@@ -36,3 +36,6 @@ example_batch_iiif_fetch.py
 IIIF_FETCH_README.md
 scripts/
 lexicon_group_curation_*.xlsx
+
+# Locally installed filters (make install-local-*-bloom)
+local-blooms/

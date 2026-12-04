@@ -184,6 +184,29 @@ deploy-all-blooms:
 	done
 
 ###############################################################################
+# LOCAL INSTALLATION (for iterative testing, e.g. by impresso-reocr-cookbook)
+###############################################################################
+
+# USER-VARIABLE: LOCAL_BLOOM_DIR
+# Directory that collects locally built filters under their published file
+# names (ocrqa-wp_v{VERSION}-{lang}.bloom + .json + .log). Point OCRQA_BLOOM_DIR
+# of impresso-reocr-cookbook to it. Installing again overwrites the same version.
+LOCAL_BLOOM_DIR ?= $(abspath local-blooms)
+
+define install_local_bloom_template
+.PHONY: install-local-$(1)-bloom
+install-local-$(1)-bloom: $(call bloom_path,$(1))
+	mkdir -p $(LOCAL_BLOOM_DIR)
+	cp -a $$< $$<.json $$<.log $(LOCAL_BLOOM_DIR)/
+	@echo "Installed $$(notdir $$<) in $(LOCAL_BLOOM_DIR)"
+endef
+
+$(foreach lang,$(LANGUAGE_LIST),$(eval $(call install_local_bloom_template,$(lang))))
+
+.PHONY: install-local-all-blooms
+install-local-all-blooms: $(foreach lang,$(LANGUAGE_LIST),install-local-$(lang)-bloom)
+
+###############################################################################
 # LEXICON MANAGEMENT
 ###############################################################################
 
@@ -239,6 +262,8 @@ help::
 	@echo "  all-blooms                    Build all bloom filters (supports -j parallel)"
 	@echo "  deploy-XX-bloom               Deploy specific language bloom filter"
 	@echo "  deploy-all-blooms             Deploy all bloom filters"
+	@echo "  install-local-XX-bloom        Copy a built filter to LOCAL_BLOOM_DIR (no upload)"
+	@echo "  install-local-all-blooms      Same for all languages"
 	@echo ""
 	@echo "Lexicon Management:"
 	@echo "  compress-lexicons             Compress TSV files with bzip2"

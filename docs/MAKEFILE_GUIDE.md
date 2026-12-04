@@ -26,6 +26,8 @@ make de-bloom fr-bloom en-bloom lb-bloom   # one language
 make all-blooms                            # all languages in LANGUAGE_LIST
 make deploy-de-bloom                       # copy .bloom/.log/.json to the HF repo, commit, push
 make deploy-all-blooms
+make install-local-de-bloom                # copy .bloom/.json/.log to LOCAL_BLOOM_DIR (no upload)
+make install-local-all-blooms
 make compress-lexicons                     # .freq.tsv -> .freq.tsv.bz2
 make decompress-lexicons
 make sort-lexicons                         # sort and deduplicate lexicon files
@@ -96,3 +98,29 @@ different settings do not overwrite each other.
 The `.bloom.json` file records the values actually used. Check it after
 changing parameters. Its `statistics` section gives the number of words read,
 filtered and accepted.
+
+## Local Filters for Other Projects
+
+To try changed lexicons in another project (for example the OCR QA scores that
+choose between re-OCR hypotheses in `impresso-reocr-cookbook`) without
+publishing to HuggingFace, install the built filters into one local directory:
+
+```bash
+make CONFIG_LOCAL_MAKE=$CFG VERSION=2.0.1 install-local-de-bloom
+```
+
+`LOCAL_BLOOM_DIR` (default `local-blooms/` in this repository, not tracked)
+then holds `ocrqa-wp_v2.0.1-de.bloom` with its `.json` and `.log`. Installing
+the same version again overwrites it, so you can rebuild and reinstall while
+you curate. The version in the file name also selects the normalization
+(major version 2 = normalization 2).
+
+In `impresso-reocr-cookbook`, set in `.env`:
+
+```bash
+OCRQA_BLOOM_DIR=/path/to/ocrqa-bloomfilter-generation-cookbook/local-blooms
+OCRQA_BLOOM_VERSION=2.0.1   # optional; default: latest version in the directory
+```
+
+With `OCRQA_BLOOM_DIR` set, only the local filters are used; without it, the
+published filters on HuggingFace.
