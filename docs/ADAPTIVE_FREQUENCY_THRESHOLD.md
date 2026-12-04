@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Bloom filter generation script now supports an **adaptive frequency threshold** that adjusts the minimum frequency requirement based on word length. This is linguistically motivated and addresses OCR quality assurance needs more effectively than a fixed threshold.
+The Bloom filter generation script uses an **adaptive frequency threshold** that adjusts the minimum frequency requirement based on word length. This is linguistically motivated and addresses OCR quality assurance needs more effectively than a fixed threshold.
 
 ## Linguistic Motivation
 
@@ -16,231 +16,120 @@ Research in corpus linguistics has established several key relationships:
 
 ### The Problem with Fixed Thresholds
 
-The legacy approach used:
-
-- **Single-character words**: threshold = 20
-- **All other words**: threshold = 2
-
-This creates a sharp discontinuity and doesn't account for the gradual relationship between word length and expected frequency.
+Legacy mode uses one threshold for single characters
+(`--single-char-min-frequency`, default 500) and one for all longer words
+(`--min-frequency`, default 2). This creates a sharp discontinuity and does not
+reflect the gradual relationship between word length and expected frequency.
 
 ## Adaptive Threshold Function
 
 ### Mathematical Model
 
-The adaptive mode uses a **power-law decay** function:
+The adaptive mode uses a **power-law decay**, truncated to an integer:
 
 ```
-threshold(length) = max(min_freq, base_freq / length^exponent)
+threshold(length) = max(min_freq, int(base_freq / length^exponent))
 ```
 
-**Default parameters (optimized for Wikipedia-size corpora):**
+A word from a frequency list enters the filter only if its frequency reaches
+the threshold for its length. Words from `*.rw.txt` files are always included.
 
-- `base_freq = 100.0`: Controls the threshold for single characters
-- `exponent = 1.5`: Controls the rate of decay (higher = steeper)
-- `min_freq = 5`: Floor value for very long words
+### Parameters
+
+| Parameter   | CLI option             | CLI default | Values in the v2.0.0 configs                  |
+| ----------- | ---------------------- | ----------- | --------------------------------------------- |
+| `base_freq` | `--adaptive-base-freq` | 500.0       | de, fr: 2500.0; en: 4000.0; lb: 500.0         |
+| `exponent`  | `--adaptive-exponent`  | 2.0         | de, fr, lb: 2.0; en: 2.72                     |
+| `min_freq`  | `--min-frequency`      | 2           | 2                                             |
+
+`base_freq` sets the threshold for single characters, `exponent` how fast it
+falls with length, and `min_freq` the floor for long words. The larger the
+Wikipedia, the higher `base_freq` can be: Luxembourgish uses 500 because its
+Wikipedia is small.
 
 ### Example Thresholds
 
-With default parameters (Wikipedia-size corpora):
+| Word length | base 500, exp 2 | base 2500, exp 2 | base 4000, exp 2.72 |
+| ----------- | -------------- | --------------- | ---------------- |
+| 1           | 500            | 2500            | 4000             |
+| 2           | 125            | 625             | 607              |
+| 3           | 55             | 277             | 201              |
+| 4           | 31             | 156             | 92               |
+| 5           | 20             | 100             | 50               |
+| 7           | 10             | 51              | 20               |
+| 10          | 5              | 25              | 7                |
+| 15          | 2              | 11              | 2                |
+| 20          | 2              | 6               | 2                |
+| 30          | 2              | 2               | 2                |
 
-| Word Length | Threshold | Example Words      | Rationale                        |
-| ----------- | --------- | ------------------ | -------------------------------- |
-| 1 char      | 100       | a, I, é            | Very common; high OCR error risk |
-| 2 chars     | 35        | to, of, it, la, de | Common function words            |
-| 3 chars     | 19        | the, and, est, der | Short content words              |
-| 4 chars     | 12        | word, avec, sein   | Medium-length words              |
-| 5 chars     | 8         | which, these       | Approaching minimum              |
-| 6 chars     | 6         | should, within     | Near minimum                     |
-| 7+ chars    | 5         | longer, technical  | All use minimum threshold        |
+The values for any parameters are printed by `adaptive_threshold_quickref.py`
+(see [Testing](#testing)).
 
-**Note:** These defaults assume a corpus of millions to billions of tokens (Wikipedia-scale). For smaller corpora, see the tuning guidelines below.
+### Choice of Exponent
 
-### Why Exponent = 1.5?
+- **exp = 1.0**: linear decay; high thresholds remain for 3–5 character words
+- **exp = 1.5**: moderate decay
+- **exp = 2.0**: quadratic decay, used for de, fr and lb
+- **exp > 2.5**: very steep; the floor is reached at about 10 characters
 
-The exponent controls decay steepness:
-
-- **exp = 1.0**: Linear decay (too gentle, high thresholds for 3-4 char words)
-- **exp = 1.5**: Balanced decay (recommended)
-- **exp = 2.0**: Quadratic decay (reaches minimum very quickly)
-- **exp = 2.5**: Very steep decay (aggressive filtering)
-
-The value 1.5 is recommended because it:
-
-1. Closely models empirical word frequency distributions
-2. Creates a smooth transition between lengths
-3. Balances OCR noise filtering with lexical coverage
+Short strings are where OCR noise and real words collide, so they get the high
+thresholds; long strings are rarely produced by chance, so a low floor keeps
+rare long words in the filter.
 
 ## Usage
 
-### Command-Line Arguments
-
-**Adaptive Mode (Default):**
+### Command Line
 
 ```bash
-python ocrqa_create_bloom_filter.py \
+# Adaptive mode with the CLI defaults (base 500, exponent 2.0)
+python lib/ocrqa_create_bloom_filter.py \
     -o lexicon.bloom \
     input.freq.tsv words.rw.txt
-```
 
-**Custom Adaptive Parameters:**
-
-```bash
-# For very large corpora or poor OCR quality
-python ocrqa_create_bloom_filter.py \
+# Parameters of the German and French v2.0.0 filters
+python lib/ocrqa_create_bloom_filter.py \
     -o lexicon.bloom \
-    --frequency-threshold-mode adaptive \
-    --adaptive-base-freq 150.0 \
-    --adaptive-exponent 1.8 \
-    --min-frequency 8 \
+    --adaptive-base-freq 2500 --adaptive-exponent 2.0 --min-frequency 2 \
     input.freq.tsv words.rw.txt
 
-# For smaller corpora (e.g., 10M tokens) or good OCR quality
-python ocrqa_create_bloom_filter.py \
-    -o lexicon.bloom \
-    --frequency-threshold-mode adaptive \
-    --adaptive-base-freq 50.0 \
-    --adaptive-exponent 1.2 \
-    --min-frequency 3 \
-    input.freq.tsv words.rw.txt
-```
-
-**Legacy Mode (Backward Compatible):**
-
-```bash
-python ocrqa_create_bloom_filter.py \
+# Legacy mode
+python lib/ocrqa_create_bloom_filter.py \
     -o lexicon.bloom \
     --frequency-threshold-mode legacy \
-    --single-char-min-frequency 100 \
-    --min-frequency 5 \
+    --single-char-min-frequency 500 --min-frequency 2 \
     input.freq.tsv words.rw.txt
 ```
 
-### Available Options
+With `make`, set the per-language variables (`de_ADAPTIVE_BASE_FREQ` etc.); see
+[MAKEFILE_GUIDE.md](MAKEFILE_GUIDE.md).
+
+### Options
 
 | Option                        | Default    | Description                              |
 | ----------------------------- | ---------- | ---------------------------------------- |
-| `--frequency-threshold-mode`  | `adaptive` | Mode: `adaptive` or `legacy`             |
-| `--adaptive-base-freq`        | `100.0`    | Base frequency for power-law calculation |
-| `--adaptive-exponent`         | `1.5`      | Exponent for power-law decay             |
-| `--min-frequency`             | `5`        | Minimum threshold (floor value)          |
-| `--single-char-min-frequency` | `100`      | Legacy mode: single-char threshold       |
+| `--frequency-threshold-mode`  | `adaptive` | `adaptive` or `legacy`                   |
+| `--adaptive-base-freq`        | `500.0`    | Base frequency of the power law          |
+| `--adaptive-exponent`         | `2.0`      | Exponent of the power law                |
+| `--min-frequency`             | `2`        | Floor threshold                          |
+| `--single-char-min-frequency` | `500`      | Legacy mode: single-character threshold  |
 
-## Tuning Guidelines
+## Tuning
 
-### Corpus Size Recommendations
+| Observation                                              | Change                                    |
+| -------------------------------------------------------- | ----------------------------------------- |
+| Too many short OCR errors are accepted as known words    | Increase `base_freq` or `exponent`        |
+| Rare but valid short words are reported as unknown       | Decrease `base_freq`, or add them to `*.rw.txt` |
+| Rare valid long words (compounds) are reported as unknown | Keep `min_freq` low; add them to `*.rw.txt` |
+| Small frequency source (small Wikipedia)                 | Lower `base_freq` (lb: 500)               |
 
-**Wikipedia-size corpora (100M+ tokens) - DEFAULT:**
+Check the effect of a change with the statistics in the `.bloom.json` file and
+with `lib/check_words_bloom.py` on a sample text (see
+[RELEASE_PROCESS.md](../RELEASE_PROCESS.md)). Curated word lists usually fix
+individual words better than threshold changes.
 
-- `base_freq = 100`, `exponent = 1.5`, `min_freq = 5`
-- Thresholds: 1-char=100, 2-char=35, 3-char=19, 4-char=12, 7+char=5
-
-**Very large corpora (1B+ tokens) or poor OCR:**
-
-- `base_freq = 150`, `exponent = 1.8`, `min_freq = 8`
-- More aggressive filtering for all word lengths
-
-**Medium corpora (10-100M tokens):**
-
-- `base_freq = 50`, `exponent = 1.2`, `min_freq = 3`
-- Gentler filtering, better lexical coverage
-
-**Small corpora (<10M tokens):**
-
-- Consider legacy mode or very low thresholds
-- `base_freq = 25`, `exponent = 1.0`, `min_freq = 2`
-
-### When to Adjust Parameters
-
-**Increase `base_freq` (e.g., 150) when:**
-
-- You have a very large corpus (billions of tokens)
-- OCR quality is poor (many spurious short strings)
-- You want to be more conservative with 1-2 character words
-
-**Increase `exponent` (e.g., 2.0) when:**
-
-- You want to reach the minimum threshold faster
-- Medium-length words (3-4 chars) have too many OCR errors
-- You prefer aggressive filtering
-
-**Increase `min_freq` (e.g., 8-10) when:**
-
-- You have a very large corpus
-- You want higher quality overall
-- Storage/performance is a concern (smaller Bloom filter)
-
-**Decrease `exponent` (e.g., 1.0-1.2) when:**
-
-- You want gentler filtering for 3-5 character words
-- Your corpus is smaller
-- Lexical coverage is more important than precision
-
-### Language-Specific Considerations
-
-**Agglutinative Languages (German, Finnish, etc.):**
-
-- Consider lower `exponent` (1.0-1.3): compound words are common but long
-- May need lower `min_freq` to capture legitimate rare compounds
-
-**Languages with Short Words (Chinese characters, etc.):**
-
-- May need higher `base_freq` for single characters
-- Adjust based on character vs. word tokenization
-
-**Historical/Noisy Text:**
-
-- Consider higher `min_freq` (8-10) to filter OCR artifacts
-- Higher `base_freq` (150-200) for better short-string filtering
-- Default settings already optimized for historical newspaper archives
-
-## Comparison: Adaptive vs. Legacy
-
-### Filtering Behavior (Wikipedia-size corpus example)
-
-**Scenario 1:** A 2-character word appears 20 times
-
-- **Legacy mode**: INCLUDED (threshold = 5, 20 ≥ 5 ✓)
-- **Adaptive mode**: EXCLUDED (threshold = 35, 20 < 35 ✗)
-
-**Scenario 2:** A 3-character word appears 15 times
-
-- **Legacy mode**: INCLUDED (threshold = 5, 15 ≥ 5 ✓)
-- **Adaptive mode**: EXCLUDED (threshold = 19, 15 < 19 ✗)
-
-**Scenario 3:** A 5-character word appears 6 times
-
-- **Legacy mode**: INCLUDED (threshold = 5, 6 ≥ 5 ✓)
-- **Adaptive mode**: INCLUDED (threshold = 8, but wait... 6 < 8, so EXCLUDED)
-
-These examples show how adaptive mode is significantly more aggressive at filtering short, low-frequency words.
-
-### Impact on Lexicon Size
-
-Based on typical Wikipedia-scale corpus distributions:
-
-- **Adaptive mode**: ~40-60% fewer 2-3 character entries compared to legacy
-- **Legacy mode**: More inclusive of low-frequency short words
-- **Trade-off**: Adaptive mode significantly reduces OCR noise but may miss some rare valid short words
-
-The reduction is intentional and beneficial for OCR quality assessment on large, noisy corpora.
-
-### When to Use Each Mode
-
-**Use Adaptive Mode when:**
-
-- Working with Wikipedia-scale corpora (100M+ tokens) ✅ DEFAULT
-- OCR quality is variable or poor
-- You want to filter short OCR artifacts aggressively
-- False positives (accepting OCR errors) are more costly than false negatives
-- Processing historical newspapers or degraded documents
-
-**Use Legacy Mode when:**
-
-- Backward compatibility is required
-- Corpus is small (<10M tokens, limited frequency data)
-- You want maximum lexical coverage
-- Short words are critical for your application
-- You have manually curated word lists with reliable frequencies
+**Example:** a 3-character word that appears 100 times in Wikipedia is in the
+filter with the CLI defaults (threshold 55) but not with base 2500
+(threshold 277).
 
 ## Implementation Details
 
@@ -264,19 +153,16 @@ The adaptive threshold is implemented in:
 
 The script logs the selected mode and parameters:
 
-```
-INFO:Frequency threshold mode: adaptive
-INFO:Adaptive parameters: base_freq=20.0, exponent=1.5, min=2
-```
+The log and the `.bloom.json` file record the mode and parameters; the log
+also lists the threshold for each word length that occurs.
 
 ## Testing
 
-A demonstration script is provided: `test_adaptive_threshold.py`
-
-Run it to see threshold values for different lengths:
+The script `adaptive_threshold_quickref.py` prints the threshold for each word
+length:
 
 ```bash
-python3 test_adaptive_threshold.py
+python3 adaptive_threshold_quickref.py -b 2500 -e 2.0 -m 2 -l 20
 ```
 
 ## References
@@ -287,4 +173,8 @@ python3 test_adaptive_threshold.py
 
 ## Version History
 
-- **v1.0** (October 2025): Initial implementation of adaptive frequency threshold mode
+- **October 2025**: adaptive mode introduced (base 100, exponent 1.5, min 5), then
+  made more aggressive (base 500, exponent 2.0, min 2)
+- **November 2025**: per-language values in the config files
+
+Details are in [history/](history/).

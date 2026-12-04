@@ -80,13 +80,13 @@ LOGGING_LEVEL := INFO
 # Notes on v1 vs v2 Normalization
 ###############################################################################
 #
-# v1 Normalization (NORMALIZATION_VERSION := 1.0.5):
+# v1 Normalization (NORMALIZATION_VERSION := 1):
 # - All punctuation and special characters become spaces
 # - Example: "hello~world" → tokens: ['hello', 'world']
 # - No language-specific handling
 # - Simpler but less accurate for OCR artifact detection
 #
-# v2 Normalization (NORMALIZATION_VERSION := 2.0.0):
+# v2 Normalization (NORMALIZATION_VERSION := 2):
 # - OCR artifacts (~, |, §, £, -, etc.) isolated as separate tokens
 # - Example: "hello~world" → tokens: ['hello', '~', 'world']
 # - Luxembourgish apostrophe handling (ge'nt stays together)

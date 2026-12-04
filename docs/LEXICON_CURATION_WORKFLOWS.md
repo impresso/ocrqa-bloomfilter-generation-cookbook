@@ -121,19 +121,24 @@ Test bloom filter coverage against Wikipedia frequency dictionaries to proactive
 
 #### 1. Check Words Against Bloom Filter
 
-Run OCR QA check on frequency dictionary:
+`check_words_bloom.py` reads JSONL or plain text, not the `.freq.tsv` files.
+Extract the word column and check it in text mode:
 
 ```bash
-python lib/check_words_bloom.py \
-    lex/fr/dewiki-20240520-wordfreq-case.freq.tsv.bz2 \
+bzcat lex/fr/frwiki.unigram.freq.tsv.bz2 | cut -f2 > frwiki-words.txt
+python lib/check_words_bloom.py --mode text \
+    frwiki-words.txt \
     build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.0-fr.bloom \
     > fr-wiki-coverage.json
 ```
 
 **Input formats:**
 
-- **JSONL** (compressed): `{"id": "article-id", "freqs": {"word": count, ...}}`
-- **TSV** (frequency files): `count\tword` (one per line)
+- **JSONL** (compressed, default mode): `{"id": "article-id", "freqs": {"word": count, ...}}`
+- **Text** (`--mode text`): any text, tokenized as in the OCR QA pipeline
+
+In text mode each word is counted once (`"f": 1`). To rank unknown words by
+their Wikipedia frequency, look them up in the `.freq.tsv.bz2` file.
 
 **Output** (JSON):
 
@@ -155,13 +160,19 @@ python lib/check_words_bloom.py \
 Extract high-frequency unknowns for review:
 
 ```bash
-# Extract unknown words with frequency ≥ 10
+# Top 100 unknown words with Wikipedia frequency >= 10
 python -c "
-import json
-data = json.load(open('fr-wiki-coverage.json'))
-unknowns = [w for w in data['unknowns'] if w['f'] >= 10]
-for entry in sorted(unknowns, key=lambda x: -x['f'])[:100]:
-    print(f\"{entry['f']}\t{entry['w']}\")
+import bz2, json
+unknowns = {e['w'] for e in json.load(open('fr-wiki-coverage.json'))['unknowns']}
+freqs = {}
+with bz2.open('lex/fr/frwiki.unigram.freq.tsv.bz2', 'rt', encoding='utf-8') as f:
+    for line in f:
+        parts = line.rstrip('\\n').split('\\t')
+        if len(parts) >= 2 and parts[1] in unknowns:
+            freqs[parts[1]] = freqs.get(parts[1], 0) + int(parts[0])
+for w, n in sorted(freqs.items(), key=lambda x: -x[1])[:100]:
+    if n >= 10:
+        print(f'{n}\\t{w}')
 " > fr-high-freq-unknowns.tsv
 ```
 
@@ -221,8 +232,8 @@ After adding words to lexicons:
 make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk fr-bloom
 
 # Retest coverage
-python lib/check_words_bloom.py \
-    lex/fr/dewiki-20240520-wordfreq-case.freq.tsv.bz2 \
+python lib/check_words_bloom.py --mode text \
+    frwiki-words.txt \
     build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.0-fr.bloom \
     > fr-wiki-coverage-v2.json
 
@@ -320,8 +331,9 @@ python lib/check_words_bloom.py <freq_file> <bloom_filter> > coverage.json
 
 ```bash
 # 1. Test current coverage (Workflow B)
-python lib/check_words_bloom.py \
-    lex/fr/frwiki-frequencies.jsonl.bz2 \
+bzcat lex/fr/frwiki.unigram.freq.tsv.bz2 | cut -f2 > frwiki-words.txt
+python lib/check_words_bloom.py --mode text \
+    frwiki-words.txt \
     build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.0-fr.bloom \
     > coverage-before.json
 
@@ -337,8 +349,8 @@ make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk \
 make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk fr-bloom
 
 # 5. Validate improvement (Workflow B)
-python lib/check_words_bloom.py \
-    lex/fr/frwiki-frequencies.jsonl.bz2 \
+python lib/check_words_bloom.py --mode text \
+    frwiki-words.txt \
     build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.0-fr.bloom \
     > coverage-after.json
 

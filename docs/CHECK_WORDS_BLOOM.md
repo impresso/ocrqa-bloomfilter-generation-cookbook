@@ -332,7 +332,7 @@ python lib/check_words_bloom.py --mode text --encoding cp1252 \
 
 ## Requirements
 
-- Python 3.7+
+- Python 3.11 or 3.12 (see `Pipfile`)
 - pybloomfilter
 - smart_open
 - impresso_cookbook (for S3 support)

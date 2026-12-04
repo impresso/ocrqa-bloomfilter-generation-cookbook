@@ -158,7 +158,7 @@ sorted_files = sorted(
 
 #### 3. Normalization Versions
 
-**v1 Normalization (1.0.5):**
+**v1 Normalization (`--version 1`, filters 1.0.x):**
 
 - All punctuation and special characters → spaces
 - Example: `"hello~world"` → `['hello', 'world']`
@@ -265,7 +265,7 @@ python3 lib/ocrqa_create_bloom_filter.py \
 
 | Parameter                     | Description                                  | Default  |
 | ----------------------------- | -------------------------------------------- | -------- |
-| `--version`                   | Normalization version (1.0.5 or 2.0.0)       | 2.0.0    |
+| `--version`                   | Normalization version (1 or 2)               | 2        |
 | `--language`                  | Language code (e.g., 'lb' for Luxembourgish) | None     |
 | `-p, --probability`           | False positive probability                   | 0.001    |
 | `--frequency-threshold-mode`  | 'adaptive' or 'legacy'                       | adaptive |
@@ -276,6 +276,9 @@ python3 lib/ocrqa_create_bloom_filter.py \
 | `--diagnose-bloom`            | Test bloom filter after creation             | False    |
 | `--log-lexicon FILE`          | Write all accepted words to file             | None     |
 | `--git-version VERSION`       | Git version for metadata                     | None     |
+| `--log-file FILE`             | Write log to file                            | None     |
+| `--log-level LEVEL`           | DEBUG, INFO, WARNING or ERROR                | INFO     |
+| `--config FILE`               | JSON configuration file                      | None     |
 
 ### Output Files
 
@@ -527,7 +530,7 @@ To add support for a new language:
 4. **Update configuration file:**
 
    ```makefile
-   # In configs/config-ocrqawp_v2-0-0.mk
+   # In configs/config-ocrqa-wp_v2.0.0-all.mk
    LANGUAGE_LIST := de fr en lb XX
 
    # Add language-specific overrides
@@ -538,7 +541,7 @@ To add support for a new language:
 
 5. **Build and test:**
    ```bash
-   make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v2-0-0.mk XX-bloom
+   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk XX-bloom
    ```
 
 ### Adding Language-Specific Normalization

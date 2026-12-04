@@ -316,7 +316,7 @@ To create a custom configuration file:
 1. Copy an existing config file:
 
    ```bash
-   cp configs/config-ocrqawp_v2-0-0.mk configs/config-custom.mk
+   cp configs/config-ocrqa-wp_v2.0.0-all.mk configs/config-custom.mk
    ```
 
 2. Edit the variables to suit your needs
@@ -328,7 +328,7 @@ To create a custom configuration file:
 
 ## Normalization Differences
 
-### v1 Normalization (v1.0.5)
+### v1 Normalization (NORMALIZATION_VERSION=1, filters 1.0.x)
 
 ```
 Input:  "hello~world Price: £100"
@@ -368,7 +368,7 @@ Special handling preserves word-internal apostrophes in Luxembourgish.
 | 10 chars    | 25        | everything    |
 | 20+ chars   | 2         | (floor)       |
 
-### Legacy Mode (v1.0.5 config)
+### Legacy Mode (v1.0.6 config)
 
 | Word Type   | Threshold |
 | ----------- | --------- |
@@ -380,7 +380,7 @@ Special handling preserves word-internal apostrophes in Luxembourgish.
 ### Config file not found
 
 ```bash
-make: configs/config-ocrqawp_v2-0-0.mk: No such file or directory
+make: configs/config-ocrqa-wp_v2.0.0-all.mk: No such file or directory
 ```
 
 **Solution**: Use the full path or ensure you're in the project root directory.
@@ -389,7 +389,7 @@ make: configs/config-ocrqawp_v2-0-0.mk: No such file or directory
 
 ```bash
 # Check what variables are being used
-make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v2-0-0.mk help
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk help
 ```
 
 The help output will show the active variable values.
@@ -400,7 +400,7 @@ If you get unexpected tokenization results, verify that:
 
 - `VERSION` matches your intended output version
 - `NORMALIZATION_VERSION` matches your normalization algorithm choice
-- They can be different (e.g., VERSION=2.0.0, NORMALIZATION_VERSION=1.0.5)
+- They can be different (e.g., VERSION=2.0.0, NORMALIZATION_VERSION=1)
 
 ## Best Practices
 
