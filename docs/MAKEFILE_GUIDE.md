@@ -13,7 +13,6 @@ Use a config file, so that the parameters of a build are recorded:
 CFG=configs/config-ocrqa-wp_v2.0.0-de.mk
 
 make CONFIG_LOCAL_MAKE=$CFG de-bloom                         # build
-make CONFIG_LOCAL_MAKE=$CFG USE_LOCAL_BLOOM=true extract-de  # test the local filter
 make CONFIG_LOCAL_MAKE=$CFG deploy-de-bloom                  # publish to HuggingFace
 ```
 

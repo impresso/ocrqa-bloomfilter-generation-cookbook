@@ -18,13 +18,14 @@ CFG=configs/config-ocrqa-wp_v2.0.0-fr.mk
 # 1. Build bloom filter
 make CONFIG_LOCAL_MAKE=$CFG fr-bloom
 
-# 2. Test with locally built filter
-make CONFIG_LOCAL_MAKE=$CFG USE_LOCAL_BLOOM=true extract-fr
+# 2. Test the local filter on a text sample
+python lib/check_words_bloom.py --mode text sample.txt \
+    build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.0-fr.bloom --pretty
 
 # 3. Deploy to HuggingFace Bloom filter repository
 make CONFIG_LOCAL_MAKE=$CFG deploy-fr-bloom
 
-# 4. Use in production
+# 4. Curate unknown words from existing OCR QA results on S3
 make CONFIG_LOCAL_MAKE=$CFG extract-fr triage-fr
 ```
 

@@ -6,9 +6,8 @@ repeated. Use one with `CONFIG_LOCAL_MAKE`:
 ```bash
 CFG=configs/config-ocrqa-wp_v2.0.0-fr.mk
 make CONFIG_LOCAL_MAKE=$CFG fr-bloom                         # build
-make CONFIG_LOCAL_MAKE=$CFG USE_LOCAL_BLOOM=true extract-fr  # OCR QA with the local filter
 make CONFIG_LOCAL_MAKE=$CFG deploy-fr-bloom                  # publish to HuggingFace
-make CONFIG_LOCAL_MAKE=$CFG extract-fr triage-fr             # OCR QA with the published filter, then curate
+make CONFIG_LOCAL_MAKE=$CFG extract-fr triage-fr             # unknown words from OCR QA results on S3, then curate
 ```
 
 ## Files
@@ -34,9 +33,11 @@ Threshold values per language are listed in
 - `VERSION` (file name) and `NORMALIZATION_VERSION` (1 or 2) are independent.
 - A new version gets new config files; published configs are not changed (see
   [RELEASE_PROCESS.md](../RELEASE_PROCESS.md)).
-- Pipeline variables in the language configs (`NEWSPAPER`,
-  `USE_LOCAL_BLOOM`, `PROCESS_LABEL_OCRQA`, ...) use `?=` and can be overridden
-  on the command line:
+- `NEWSPAPER` and `OCRQA_RESULTS_S3_PREFIX` select the OCR QA results that
+  `extract-{lang}` reads. The `OCRQA_*`, `S3_BUCKET_OCRQA`,
+  `PROCESS_LABEL_OCRQA` and `USE_LOCAL_BLOOM` variables are settings for the
+  OCR QA pipeline (`impresso-ocr-qa-unigram`); this repository's targets do not
+  use them. All use `?=` and can be overridden on the command line:
 
   ```bash
   make CONFIG_LOCAL_MAKE=$CFG NEWSPAPER=EXP extract-fr

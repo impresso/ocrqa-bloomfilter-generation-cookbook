@@ -49,9 +49,8 @@ Uses **GNU Make** with modular includes. The recommended workflow uses unified c
 CFG=configs/config-ocrqa-wp_v2.0.0-fr.mk
 
 make CONFIG_LOCAL_MAKE=$CFG fr-bloom          # Build bloom filter
-make CONFIG_LOCAL_MAKE=$CFG USE_LOCAL_BLOOM=true extract-fr  # Test locally
 make CONFIG_LOCAL_MAKE=$CFG deploy-fr-bloom                  # Deploy to HuggingFace
-make CONFIG_LOCAL_MAKE=$CFG extract-fr triage-fr             # Production use
+make CONFIG_LOCAL_MAKE=$CFG extract-fr triage-fr             # Curate unknowns from OCR QA results on S3 (OCRQA_RESULTS_S3_PREFIX)
 ```
 
 **Key Make variables:**

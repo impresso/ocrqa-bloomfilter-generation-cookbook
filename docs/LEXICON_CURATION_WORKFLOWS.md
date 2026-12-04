@@ -37,7 +37,10 @@ Extract and curate unknown words from actual OCR processing results stored on S3
 
 #### 1. Extract Unknown Words from S3
 
-Extract unknown words from OCR QA results:
+Extract unknown words from existing OCR QA results (verbose output of the
+`impresso-ocr-qa-unigram` pipeline). The target only reads them: the unknown
+words are those of the filter used in that run. Select the run with
+`OCRQA_RESULTS_S3_PREFIX` (default: the results of the 1.0.5 filters):
 
 ```bash
 # Extract French unknowns from newspaper processing results
@@ -50,7 +53,7 @@ This runs:
 
 ```bash
 python lib/extract_unknown_words.py \
-    --s3-prefix s3://bucket/path/to/ocrqa-results/FedGazFr \
+    --s3-prefix $OCRQA_RESULTS_S3_PREFIX/FedGazFr \
     -e build.d/triage-fr/FedGazFr.txt \
     -t build.d/triage-fr/FedGazFr.tsv \
     -l fr
@@ -388,7 +391,7 @@ make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk \
 - 🔄 Version control all lexicon changes
 - 📊 Keep coverage statistics over time
 - 🧪 Test bloom filters before production deployment
-- 🚀 Use `USE_LOCAL_BLOOM=true` for testing before deploying
+- 🚀 Test a local filter with `check_words_bloom.py` before deploying
 
 ---
 

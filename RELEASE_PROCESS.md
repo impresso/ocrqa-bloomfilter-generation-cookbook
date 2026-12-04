@@ -104,12 +104,9 @@ together with `.bloom.json` and `.bloom.log`.
 
   Take the build directory name from the actual `FP_PROB` and
   `ADAPTIVE_BASE_FREQ` of the config.
-- **Local extraction run:** compare unknown-word rates with the previous version
-  on the same sample:
-
-  ```bash
-  make CONFIG_LOCAL_MAKE=$CFG USE_LOCAL_BLOOM=true extract-de
-  ```
+- **Unknown-word rate:** compare the number of unknown tokens in `before.json`
+  and `after.json`. (`extract-{lang}` cannot test a local filter: it only reads
+  existing OCR QA results from S3.)
 
 ### 6. Write the release notes
 
@@ -193,8 +190,6 @@ have produced results with it.
 
 - Load the filter from the Hub (`hf://...`) in a fresh environment and check a
   few words.
-- Run a small production extraction (`make CONFIG_LOCAL_MAKE=$CFG extract-de`)
-  without `USE_LOCAL_BLOOM`.
 - Tell the maintainers of `impresso-pipelines` and `impresso-ocr-qa-unigram`
   about the new version, so they can update their default filter version.
 
