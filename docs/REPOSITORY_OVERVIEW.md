@@ -53,7 +53,7 @@ flowchart TB
 
 | Repository | Where | Role |
 | ---------- | ----- | ---- |
-| `ocr-qa-lex-generation` (this one) | [GitHub](https://github.com/impresso/ocr-qa-lex-generation) | Builds the filters from Wikipedia frequencies and curated lists; curation tools |
+| `ocr-qa-lex-generation` (this one) | [GitHub](https://github.com/impresso/ocrqa-bloomfilter-generation-cookbook) | Builds the filters from Wikipedia frequencies and curated lists; curation tools |
 | `OCR-quality-assessment-unigram` | [HuggingFace](https://huggingface.co/impresso-project/OCR-quality-assessment-unigram) (submodule here) | Stores the published filter versions |
 | `impresso-pipelines` | [GitHub](https://github.com/impresso/impresso-pipelines), PyPI | Normalization and tokenization (`ocrqa_pipeline.subtokens`) used for building and applying filters; OCR QA pipeline API |
 | `impresso-ocr-qa-unigram` | [GitHub](https://github.com/impresso/impresso-ocr-qa-unigram) | Applies the filters to the Impresso collection on S3 |

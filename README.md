@@ -61,8 +61,8 @@ Details: [docs/DETAILED_APPROACH.md](docs/DETAILED_APPROACH.md),
 2. Clone the repository:
 
    ```sh
-   git clone --recursive https://github.com/impresso/ocr-qa-lex-generation.git
-   cd ocr-qa-lex-generation
+   git clone --recursive https://github.com/impresso/ocrqa-bloomfilter-generation-cookbook.git
+   cd ocrqa-bloomfilter-generation-cookbook
    git submodule update --init
    git lfs pull
    ```

@@ -30,8 +30,8 @@ project does: [README.md](README.md); building filters:
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/impresso/ocr-qa-lex-generation.git
-   cd ocr-qa-lex-generation
+   git clone https://github.com/impresso/ocrqa-bloomfilter-generation-cookbook.git
+   cd ocrqa-bloomfilter-generation-cookbook
    ```
 
 2. **Install the locked dependencies** (do not run `pipenv lock`; it
