@@ -10,7 +10,7 @@ The script supports the following functionalities:
 - Loading existing words from specified files to avoid reclassification.
 - Presenting words to the curator for classification.
 - Saving classified words into new files with a .new extension.
-- Handling input files in Gertwol format with options to ignore unknown words.
+- Handling output of a German morphological analyzer, optionally skipping words it does not know.
 
 Usage:
     python triage_script.py <input_file> [options]
@@ -26,11 +26,11 @@ Options:
     --old_spelling_file: Path to the old spelling words file (default: old_spelling_words.txt).
     --modern_spelling_file: Path to the modern spelling file (default: modern_spelling.txt).
     --max-annotation: Maximum number of words to present to the curator (default: 100).
-    --input-is-gertwol: Indicates that the input file is in Gertwol format.
-    --ignore-gertwol-unknown: Ignore words with '<unknown>' in the last column when --input-is-gertwol is set.
+    --input-is-morph-analysis: The input file is morphological analyzer output (TSV).
+    --ignore-morph-unknown: Skip words with '<unknown>' in the last column (with --input-is-morph-analysis).
 
 Example:
-    python triage_script.py data.tsv --max-annotation 50 --input-is-gertwol --ignore-gertwol-unknown
+    python triage_script.py data.tsv --max-annotation 50 --input-is-morph-analysis --ignore-morph-unknown
 """
 
 import os
@@ -102,16 +102,16 @@ def main():
         help="Maximum number of words to present to the curator (default: 100)",
     )
     parser.add_argument(
-        "--input-is-gertwol",
+        "--input-is-morph-analysis",
         action="store_true",
-        help="Indicates that the input file is in Gertwol format",
+        help="The input file is morphological analyzer output (TSV)",
     )
     parser.add_argument(
-        "--ignore-gertwol-unknown",
+        "--ignore-morph-unknown",
         action="store_true",
         help=(
-            "Ignore words with '<unknown>' in the last column when --input-is-gertwol"
-            " is set"
+            "Skip words with '<unknown>' in the last column"
+            " (with --input-is-morph-analysis)"
         ),
     )
     parser.add_argument(
@@ -164,8 +164,8 @@ def main():
             if len(parts) < 1:
                 continue
             word = parts[0].lower()  # Convert word to lowercase
-            if args.input_is_gertwol:
-                if args.ignore_gertwol_unknown and parts[-1] == "<unknown>":
+            if args.input_is_morph_analysis:
+                if args.ignore_morph_unknown and parts[-1] == "<unknown>":
                     continue
             if (
                 word in existing_errors

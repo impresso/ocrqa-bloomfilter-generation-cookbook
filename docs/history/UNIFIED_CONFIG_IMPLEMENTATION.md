@@ -183,7 +183,7 @@ make CONFIG_LOCAL_MAKE=$CFG extract-fr
 CFG=configs/config-ocrqa-wp_v2.0.0-de.mk
 
 make CONFIG_LOCAL_MAKE=$CFG de-bloom
-make CONFIG_LOCAL_MAKE=$CFG USE_LOCAL_BLOOM=true triage-de-gertwol
+make CONFIG_LOCAL_MAKE=$CFG USE_LOCAL_BLOOM=true triage-de-morph
 ```
 
 ### Multi-Language Batch Build

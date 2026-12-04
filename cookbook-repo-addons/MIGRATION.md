@@ -67,14 +67,14 @@ make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk extract-fr
 
 ```bash
 make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk de-bloom
-make CONFIG_LOCAL_MAKE=cookbook-repo-addons/config-de-unknowns.mk triage-de-gertwol
+make CONFIG_LOCAL_MAKE=cookbook-repo-addons/config-de-unknowns.mk triage-de-morph
 ```
 
 **New way:**
 
 ```bash
 make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk de-bloom
-make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk USE_LOCAL_BLOOM=true triage-de-gertwol
+make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk USE_LOCAL_BLOOM=true triage-de-morph
 ```
 
 ### Luxembourgish

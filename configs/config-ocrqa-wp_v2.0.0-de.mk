@@ -10,7 +10,7 @@
 #   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk de-bloom
 #
 #   # Test with local bloom filter
-#   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk USE_LOCAL_BLOOM=true triage-de-gertwol
+#   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk USE_LOCAL_BLOOM=true triage-de-morph
 #
 #   # Use production HuggingFace filter
 #   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk extract-de

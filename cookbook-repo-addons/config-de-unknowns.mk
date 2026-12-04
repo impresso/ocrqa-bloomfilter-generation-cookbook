@@ -1,6 +1,6 @@
 # configuration file for running the impresso-ocr-qa-unigram pipeline in
 # --verbose-output mode for collecting unknowns for German
-# CONFIG_LOCAL_MAKE=cookbook-repo-addons/config-de-unknowns.mk make triage-de-gertwol
+# CONFIG_LOCAL_MAKE=cookbook-repo-addons/config-de-unknowns.mk make triage-de-morph
 
 NEWSPAPER ?= FedGazDe
 LANGUAGE ?= de
