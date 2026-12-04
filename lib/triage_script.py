@@ -1,5 +1,5 @@
 """
-Triage Script for OCR QA Lex Generation
+Triage Script for ocrqa-bloomfilter-generation-cookbook (OCR QA Bloom filter generation)
 
 This script is designed to assist in the triage of tab-separated data files, particularly
 for OCR (Optical Character Recognition) quality assurance and lexicon generation. The script

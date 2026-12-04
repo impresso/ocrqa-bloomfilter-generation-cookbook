@@ -1,1 +1,1 @@
-"""Test suite for OCR QA Lexicon Generation."""
+"""Test suite for ocrqa-bloomfilter-generation-cookbook."""

@@ -1,4 +1,4 @@
-# Contributing to OCR QA Lexicon Generation
+# Contributing to ocrqa-bloomfilter-generation-cookbook
 
 How to set up, change, test and submit code in this repository. What the
 project does: [README.md](README.md); building filters:

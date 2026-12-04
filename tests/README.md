@@ -1,4 +1,4 @@
-# Test Suite for OCR QA Lexicon Generation
+# Test Suite for ocrqa-bloomfilter-generation-cookbook
 
 This directory contains comprehensive tests for the bloom filter creation functionality.
 

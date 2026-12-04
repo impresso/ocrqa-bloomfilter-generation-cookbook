@@ -7,7 +7,7 @@ This document provides an overview of the four interconnected repositories that 
 ```mermaid
 flowchart TB
     subgraph GitHub["fa:fa-github GitHub Repositories"]
-        LEX[["ocr-qa-lex-generation<br/>🏗️ Bloom Filter Creation<br/>📚 Vocabulary Management<br/>✏️ Lexicon Curation<br/>✅ Quality Checks"]]
+        LEX[["ocrqa-bloomfilter-generation-cookbook<br/>🏗️ Bloom Filter Creation<br/>📚 Vocabulary Management<br/>✏️ Lexicon Curation<br/>✅ Quality Checks"]]
 
         PIPE[["impresso-pipelines<br/>🔌 Low-Code Pipeline API<br/>🔧 Normalization & Tokenization<br/>📦 Wrapper Functions"]]
 
@@ -53,7 +53,7 @@ flowchart TB
 
 | Repository | Where | Role |
 | ---------- | ----- | ---- |
-| `ocr-qa-lex-generation` (this one) | [GitHub](https://github.com/impresso/ocrqa-bloomfilter-generation-cookbook) | Builds the filters from Wikipedia frequencies and curated lists; curation tools |
+| `ocrqa-bloomfilter-generation-cookbook` (this one) | [GitHub](https://github.com/impresso/ocrqa-bloomfilter-generation-cookbook) | Builds the filters from Wikipedia frequencies and curated lists; curation tools |
 | `OCR-quality-assessment-unigram` | [HuggingFace](https://huggingface.co/impresso-project/OCR-quality-assessment-unigram) (submodule here) | Stores the published filter versions |
 | `impresso-pipelines` | [GitHub](https://github.com/impresso/impresso-pipelines), PyPI | Normalization and tokenization (`ocrqa_pipeline.subtokens`) used for building and applying filters; OCR QA pipeline API |
 | `impresso-ocr-qa-unigram` | [GitHub](https://github.com/impresso/impresso-ocr-qa-unigram) | Applies the filters to the Impresso collection on S3 |
@@ -68,7 +68,7 @@ pins the `impresso-pipelines` version in the `Pipfile`.
 ```
 Wikipedia/Corpora Data
     ↓
-ocr-qa-lex-generation
+ocrqa-bloomfilter-generation-cookbook
     ├─ Extract frequencies
     ├─ Curate word lists
     ├─ Build Bloom filters (using impresso-pipelines normalization)
@@ -99,7 +99,7 @@ Upload results to S3
 ```
 Production Results (S3)
     ↓
-ocr-qa-lex-generation
+ocrqa-bloomfilter-generation-cookbook
     ├─ Extract unknown words
     ├─ Curate new vocabulary
     ├─ Rebuild Bloom filters
@@ -113,7 +113,7 @@ impresso-ocr-qa-unigram uses updated filters
 
 For questions about:
 
-- **Bloom filter creation**: See `ocr-qa-lex-generation` repository
+- **Bloom filter creation**: See `ocrqa-bloomfilter-generation-cookbook` repository
 - **Pipeline usage**: See `impresso-pipelines` documentation
 - **Production processing**: See `impresso-ocr-qa-unigram` repository
 - **Bloom filter downloads**: Visit HuggingFace Hub

@@ -1,4 +1,4 @@
-# Copilot Agent Instructions — ocr-qa-lex-generation
+# Copilot Agent Instructions — ocrqa-bloomfilter-generation-cookbook
 
 ## Project Purpose
 
