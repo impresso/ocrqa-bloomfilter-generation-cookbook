@@ -20,7 +20,7 @@ VERSION := 2.0.0
 NORMALIZATION_VERSION := 2
 
 # Languages to build (can be overridden on command line)
-LANGUAGE_LIST := de fr en lb
+LANGUAGE_LIST := de fr en lb nl
 
 # False Positive Probability
 # Lower = larger file but more accurate
@@ -49,6 +49,7 @@ SINGLE_CHAR_MIN_FREQUENCY := 500
 # - English: Largest corpus (~6.8M articles) - most aggressive filtering
 # - German: Large corpus (~2.8M articles) - aggressive filtering
 # - French: Large corpus (~2.5M articles) - aggressive filtering  
+# - Dutch: Large corpus (~2.2M articles) - aggressive filtering
 # - Luxembourgish: Small corpus (~6K articles) - gentle filtering
 ###############################################################################
 
@@ -76,6 +77,13 @@ lb_MIN_FREQUENCY := 2
 lb_ADAPTIVE_BASE_FREQ := 500.0
 lb_ADAPTIVE_EXPONENT := 2.0
 lb_LANGUAGE_CODE := lb
+
+# Dutch configuration (large Wikipedia)
+# Aggressive filtering for large corpus
+nl_MIN_FREQUENCY := 2
+nl_ADAPTIVE_BASE_FREQ := 2500.0
+nl_ADAPTIVE_EXPONENT := 2.0
+nl_LANGUAGE_CODE := nl
 
 ###############################################################################
 # Build and Deployment Settings
@@ -121,6 +129,12 @@ LOGGING_LEVEL := INFO
 # - 1-char:  500   | 2-char:  125  | 3-char:  55   | 4-char:  31
 # - 5-char:  20    | 7-char:  10   | 10-char: 5    | 15-char: 2
 # - 20-char: 2
+#
+# Dutch (base=2500, exp=2.0, min=2):
+# Large Wikipedia (~2.2M articles) - aggressive filtering
+# - 1-char:  2500  | 2-char:  625  | 3-char:  277  | 4-char:  156
+# - 5-char:  100   | 7-char:  51   | 10-char: 25   | 15-char: 11
+# - 20-char: 6     | 30-char: 2 (floor)
 #
 # This calibration ensures that:
 # - Large corpora filter aggressively (low-freq items likely errors)

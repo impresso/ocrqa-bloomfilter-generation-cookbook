@@ -18,7 +18,8 @@ make CONFIG_LOCAL_MAKE=$CFG extract-fr triage-fr             # unknown words fro
 | `config-ocrqa-wp_v2.0.0-fr.mk`  | French: same                                               |
 | `config-ocrqa-wp_v2.0.0-en.mk`  | English: same (not published)                              |
 | `config-ocrqa-wp_v2.0.0-lb.mk`  | Luxembourgish: same                                        |
-| `config-ocrqa-wp_v2.0.0-all.mk` | Build settings for all four languages (`all-blooms`)       |
+| `config-ocrqa-wp_v2.0.0-nl.mk`  | Dutch: same                                                |
+| `config-ocrqa-wp_v2.0.0-all.mk` | Build settings for all five languages (`all-blooms`)       |
 | `config-ocrqa-wp_v1.0.6-all.mk` | Legacy: normalization 1, legacy thresholds, de/fr/en       |
 
 Threshold values per language are listed in

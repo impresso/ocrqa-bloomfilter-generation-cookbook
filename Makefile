@@ -18,7 +18,7 @@ include cookbook/setup_python.mk
 # BLOOM FILTER CONFIGURATION
 ###############################################################################
 
-LANGUAGE_LIST ?= de fr en lb
+LANGUAGE_LIST ?= de fr en lb nl
 $(call log.info, LANGUAGE_LIST)
 
 VERSION           ?= 2.0.0
@@ -85,6 +85,16 @@ lb_ADAPTIVE_EXPONENT ?= 2.0
 lb_LANGUAGE_CODE := lb
 $(call log.info, lb_ADAPTIVE_BASE_FREQ)
 
+# Dutch
+nl_LEX_FILES += lex/nl/realword_ocr_errors.nw.txt lex/nl/ocr_errors.nw.txt
+nl_LEX_FILES += lex/nl/old_spelling.rw.txt lex/nl/modern_spelling.rw.txt
+nl_LEX_FILES += lex/nl/nlwiki.unigram.freq.tsv.bz2
+nl_MIN_FREQUENCY ?= 2
+nl_ADAPTIVE_BASE_FREQ ?= 2500.0
+nl_ADAPTIVE_EXPONENT ?= 2.0
+nl_LANGUAGE_CODE := nl
+$(call log.info, nl_ADAPTIVE_BASE_FREQ)
+
 ###############################################################################
 # VALIDATE LANGUAGE CONFIGURATION
 ###############################################################################
@@ -112,6 +122,7 @@ DE_BLOOM := $(call bloom_path,de)
 FR_BLOOM := $(call bloom_path,fr)
 EN_BLOOM := $(call bloom_path,en)
 LB_BLOOM := $(call bloom_path,lb)
+NL_BLOOM := $(call bloom_path,nl)
 
 ###############################################################################
 # BLOOM FILTER BUILD RULES
@@ -143,11 +154,12 @@ endef
 $(foreach lang,$(LANGUAGE_LIST),$(eval $(call bloom_build_rule,$(lang))))
 
 # Individual language targets (for convenience)
-.PHONY: de-bloom fr-bloom en-bloom lb-bloom
+.PHONY: de-bloom fr-bloom en-bloom lb-bloom nl-bloom
 de-bloom: $(DE_BLOOM)
 fr-bloom: $(FR_BLOOM)
 en-bloom: $(EN_BLOOM)
 lb-bloom: $(LB_BLOOM)
+nl-bloom: $(NL_BLOOM)
 
 # Build all bloom filters (supports parallel builds with -j)
 .PHONY: all-blooms
@@ -258,7 +270,7 @@ help::
 	@echo "Usage: make [target]"
 	@echo ""
 	@echo "Bloom Filter Targets:"
-	@echo "  de-bloom, fr-bloom, en-bloom  Build bloom filter for specific language"
+	@echo "  de-bloom, fr-bloom, en-bloom, lb-bloom, nl-bloom  Build bloom filter for specific language"
 	@echo "  all-blooms                    Build all bloom filters (supports -j parallel)"
 	@echo "  deploy-XX-bloom               Deploy specific language bloom filter"
 	@echo "  deploy-all-blooms             Deploy all bloom filters"
@@ -290,3 +302,4 @@ help::
 
 include cookbook-repo-addons/triage.mk
 include cookbook-repo-addons/triage_morph.mk
+include cookbook-repo-addons/wiki.mk
