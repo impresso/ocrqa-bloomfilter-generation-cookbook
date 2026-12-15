@@ -22,12 +22,13 @@ Without `CONFIG_LOCAL_MAKE`, the Makefile defaults apply (see below), and
 ## Targets
 
 ```bash
-make de-bloom fr-bloom en-bloom lb-bloom   # one language
+make de-bloom fr-bloom en-bloom lb-bloom nl-bloom  # one language
 make all-blooms                            # all languages in LANGUAGE_LIST
 make deploy-de-bloom                       # copy .bloom/.log/.json to the HF repo, commit, push
 make deploy-all-blooms
 make install-local-de-bloom                # copy .bloom/.json/.log to LOCAL_BLOOM_DIR (no upload)
 make install-local-all-blooms
+make wiki-unigram-nl                       # download/extract/tokenize Wikipedia dump -> lex/nl/nlwiki.unigram.freq.tsv.bz2
 make compress-lexicons                     # .freq.tsv -> .freq.tsv.bz2
 make decompress-lexicons
 make sort-lexicons                         # sort and deduplicate lexicon files
@@ -46,7 +47,7 @@ make help
 | `FP_PROB`                   | `0.00001`        | False positive probability (the v2.0.0 configs: `0.00005`) |
 | `FREQ_THRESHOLD_MODE`       | `adaptive`       | `adaptive` (length-based) or `legacy`                     |
 | `SINGLE_CHAR_MIN_FREQUENCY` | `500`            | Threshold for single characters in legacy mode            |
-| `LANGUAGE_LIST`             | `de fr en lb`    | Languages built by `all-blooms`                           |
+| `LANGUAGE_LIST`             | `de fr en lb nl` | Languages built by `all-blooms`                           |
 
 ### Per Language
 
@@ -54,11 +55,11 @@ The adaptive thresholds are set **per language**. The build reads only these
 variables; an unprefixed `ADAPTIVE_BASE_FREQ` or `ADAPTIVE_EXPONENT` has no
 effect.
 
-| Variable                     | de     | fr     | en     | lb    |
-| ---------------------------- | ------ | ------ | ------ | ----- |
-| `{lang}_ADAPTIVE_BASE_FREQ`  | 2500.0 | 2500.0 | 4000.0 | 500.0 |
-| `{lang}_ADAPTIVE_EXPONENT`   | 2.0    | 2.0    | 2.72   | 2.0   |
-| `{lang}_MIN_FREQUENCY`       | 2      | 2      | 2      | 2     |
+| Variable                     | de     | fr     | en     | lb    | nl     |
+| ---------------------------- | ------ | ------ | ------ | ----- | ------ |
+| `{lang}_ADAPTIVE_BASE_FREQ`  | 2500.0 | 2500.0 | 4000.0 | 500.0 | 2500.0 |
+| `{lang}_ADAPTIVE_EXPONENT`   | 2.0    | 2.0    | 2.72   | 2.0   | 2.0    |
+| `{lang}_MIN_FREQUENCY`       | 2      | 2      | 2      | 2     | 2      |
 
 The values are those of the v2.0.0 configs. The Makefile defaults are the same,
 except for en (2500.0 / 2.0).

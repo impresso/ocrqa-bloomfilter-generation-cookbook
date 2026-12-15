@@ -11,7 +11,15 @@ place after first publication, and they have no git tag in this repository.
 
 ## Unreleased (2.0.1)
 
-Languages: de
+Languages: de, nl
+
+- Dutch (`nl`): added Dutch language support, `configs/config-ocrqa-wp_v2.0.0-nl.mk`,
+  `lex/nl/` (including `nlwiki.unigram.freq.tsv.bz2`), and published
+  `ocrqa-wp_v2.0.0-nl.bloom` (base 2500.0 / exponent 2.0, 257,699 entries) on
+  2026-12-15.
+- Wikipedia unigram pipeline: integrated `cookbook-repo-addons/wiki.mk` and
+  `lib/wiki/` (`make wiki-unigram-{lang}`) to generate `lex/{lang}/{lang}wiki.unigram.freq.tsv.bz2`
+  directly in this repository.
 
 - Configs: threshold variables are now set per language
   (`$(LANGUAGE)_ADAPTIVE_*`), so the configs build the published 2.0.0

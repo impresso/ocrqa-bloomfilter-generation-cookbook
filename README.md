@@ -29,9 +29,10 @@ make CONFIG_LOCAL_MAKE=$CFG deploy-fr-bloom
 make CONFIG_LOCAL_MAKE=$CFG extract-fr triage-fr
 ```
 
-Configs exist per language (`config-ocrqa-wp_v2.0.0-{de,fr,en,lb}.mk`) and for
+Configs exist per language (`config-ocrqa-wp_v2.0.0-{de,fr,en,lb,nl}.mk`) and for
 batch builds (`-all.mk`); see [configs/README.md](configs/README.md). Targets
-and variables: [docs/MAKEFILE_GUIDE.md](docs/MAKEFILE_GUIDE.md).
+and variables (including `wiki-unigram-{lang}` to generate Wikipedia frequency
+dumps): [docs/MAKEFILE_GUIDE.md](docs/MAKEFILE_GUIDE.md).
 
 ## How It Works
 

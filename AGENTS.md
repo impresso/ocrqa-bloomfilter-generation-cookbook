@@ -2,7 +2,7 @@
 
 ## Project Purpose
 
-This repo builds **Bloom filter dictionaries** for OCR quality assessment in the [impresso project](https://impresso-project.ch/). Filters classify scanned newspaper words as "known" or "unknown" to detect OCR errors. Languages: German (`de`), French (`fr`), English (`en`), Luxembourgish (`lb`).
+This repo builds **Bloom filter dictionaries** for OCR quality assessment in the [impresso project](https://impresso-project.ch/). Filters classify scanned newspaper words as "known" or "unknown" to detect OCR errors. Languages: German (`de`), French (`fr`), English (`en`), Luxembourgish (`lb`), Dutch (`nl`).
 
 ## Architecture Overview
 
@@ -22,6 +22,8 @@ Four-repo ecosystem:
 | `lib/extract_unknown_words.py`     | Pulls unknown words from S3 for curation                       |
 | `lib/merge_triage_results.py`      | Merges curated results back into lexicon files                 |
 | `lib/check_words_bloom.py`         | Validates bloom filter coverage                                |
+| `lib/wiki/`                        | Wikipedia dump tokenization, normalization, and unigram counts |
+| `cookbook-repo-addons/wiki.mk`     | Make targets (`wiki-unigram-{lang}`) to build `*.unigram.freq.tsv.bz2` |
 | `charfreq/`                        | Rust tool for high-performance Unicode char frequency analysis |
 | `lex/{lang}/`                      | Lexicon source files per language                              |
 | `configs/`                         | Language-specific Make config files                            |
@@ -59,7 +61,7 @@ make CONFIG_LOCAL_MAKE=$CFG extract-fr triage-fr             # Curate unknowns f
 | --------------------- | --------------------- | -------------------------------------------------- |
 | `VERSION`             | `2.0.0`               | Release version                                    |
 | `FREQ_THRESHOLD_MODE` | `adaptive` / `legacy` | Threshold algorithm                                |
-| `{lang}_ADAPTIVE_BASE_FREQ` | `2500.0`        | Per-language power-law base (DE/FR: 2500, LB: 500, EN: 4000) |
+| `{lang}_ADAPTIVE_BASE_FREQ` | `2500.0`        | Per-language power-law base (DE/FR/NL: 2500, LB: 500, EN: 4000) |
 | `FP_PROB`             | `0.00005`             | Bloom filter false positive probability            |
 | `LANGUAGE`            | `fr`                  | Target language                                    |
 
