@@ -91,7 +91,7 @@ $(call log.info, lb_ADAPTIVE_BASE_FREQ)
 
 # Dutch
 nl_LEX_FILES += lex/nl/realword_ocr_errors.nw.txt lex/nl/ocr_errors.nw.txt
-nl_LEX_FILES += lex/nl/old_spelling.rw.txt lex/nl/modern_spelling.rw.txt
+nl_LEX_FILES += lex/nl/old_spelling.rw.txt lex/nl/modern_spelling.rw.txt lex/nl/punctuation.rw.txt
 nl_LEX_FILES += lex/nl/nlwiki.unigram.freq.tsv.bz2
 nl_MIN_FREQUENCY ?= 2
 nl_ADAPTIVE_BASE_FREQ ?= 2500.0

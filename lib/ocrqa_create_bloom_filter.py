@@ -479,18 +479,13 @@ class BloomFilterProcessor:
                     line_clean = line.rstrip().lower()
                     self.stats["nonwords_read"] += 1
 
-                    # Normalize only (no tokenization) - treat each line as a single word
-                    normalized_word = normalize_text(
-                        line_clean, version=str(self.version), language=self.language
-                    )
-
-                    # Skip empty lines after normalization
-                    if not normalized_word:
+                    entries = self._lexicon_entries(line_clean)
+                    if not entries:
                         continue
 
                     # Add to exclusion set
-                    self.exclude_set.add(normalized_word)
-                    self.stats["nonwords_count"] += 1
+                    self.exclude_set.update(entries)
+                    self.stats["nonwords_count"] += len(entries)
 
             log.info(
                 f"Exclusion list built: {len(self.exclude_set)} words "
@@ -499,6 +494,22 @@ class BloomFilterProcessor:
         except Exception as e:
             log.error(f"Error processing nonword file {path}: {e}", exc_info=True)
             raise
+
+    def _lexicon_entries(self, line: str) -> List[str]:
+        """
+        Turn one curated lexicon line (.nw.txt / .rw.txt) into filter entries.
+
+        v2: the line is normalized only and becomes one entry, so curators
+        control tokenization (one line = one entry).
+        v1: the v1 consumer splits normalized text on whitespace (punctuation
+        becomes spaces), so lines are split the same way, as before v2.
+        """
+        if str(self.version) == "1":
+            return subtokens(line, version="1", language=self.language)
+        normalized = normalize_text(
+            line, version=str(self.version), language=self.language
+        )
+        return [normalized] if normalized else []
 
     def process_realword_file(self, path: str) -> None:
         """
@@ -538,22 +549,13 @@ class BloomFilterProcessor:
                     line_clean = line.rstrip().lower()
                     self.stats["realwords_read"] += 1
 
-                    # Normalize only (no tokenization) - treat each line as a single word
-                    # This gives curators control: one line = one bloom filter entry
-                    normalized_word = normalize_text(
-                        line_clean, version=str(self.version), language=self.language
-                    )
-
-                    # Skip empty lines after normalization
-                    if not normalized_word:
-                        continue
-
-                    # Apply exclusion list
-                    if normalized_word not in self.exclude_set:
-                        self.words_set.add(normalized_word)
-                        self.stats["realwords_accepted"] += 1
-                    else:
-                        self.stats["realwords_nonwords_filtered"] += 1
+                    for normalized_word in self._lexicon_entries(line_clean):
+                        # Apply exclusion list
+                        if normalized_word not in self.exclude_set:
+                            self.words_set.add(normalized_word)
+                            self.stats["realwords_accepted"] += 1
+                        else:
+                            self.stats["realwords_nonwords_filtered"] += 1
         except Exception as e:
             log.error(f"Error processing realword file {path}: {e}", exc_info=True)
             raise

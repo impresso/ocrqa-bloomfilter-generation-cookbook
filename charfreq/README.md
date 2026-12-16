@@ -1,15 +1,15 @@
 # charfreq
 
-`charfreq` is a high-performance Rust command-line tool for counting Unicode character frequencies in large text files, optimized for memory and speed. It processes input in 1 GB chunks, supports UTF-8 safely, and outputs a JSON dictionary mapping each character to its count.
+`charfreq` is a high-performance Rust command-line tool for counting Unicode character frequencies in large text files, optimized for memory and speed. It streams input in 8 MiB chunks, fails on invalid UTF-8, and outputs a JSON dictionary mapping each character to its count.
 
 ---
 
 ## 🚀 Features
 
 - Handles very large files efficiently using streaming I/O
-- Fully Unicode-compliant (supports up to 160,000 code points)
+- Fully Unicode-compliant (all code points up to U+10FFFF)
 - Outputs character frequencies as JSON
-- Progress diagnostics after each GB of data processed
+- Progress diagnostics (MiB processed) on stderr
 - Optimized with a fixed-size frequency table (no hashing overhead)
 
 ---

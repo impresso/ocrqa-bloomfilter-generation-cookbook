@@ -1,0 +1,31 @@
+## Common punctuation for Dutch (v2 scores punctuation as tokens).
+## nlwiki.unigram.freq.tsv.bz2 was built with preprocess.py -p, which dropped it.
+## Taken from the most frequent punctuation tokens of frwiki.
+,
+.
+"
+(
+)
+:
+;
+!
+?
+'
+-
+–
+—
+…
+...
+[
+]
+%
+&
+/
+«
+»
+„
+“
+”
+‘
+’
+?!
