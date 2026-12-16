@@ -40,9 +40,10 @@ __version__ = "1.0.0"
 import argparse
 import json
 import logging
+import os
+from collections import Counter
 from typing import List
 
-import numpy as np
 import smart_open
 from impresso_cookbook import get_s3_client, setup_logging, yield_s3_objects
 
@@ -110,6 +111,17 @@ def extract_text_from_page(page_data: dict) -> List[str]:
     return page_lines
 
 
+def _percentile(hist: Counter, keys: List[int], p: float) -> int:
+    """Nearest-rank percentile of a length histogram."""
+    rank = max(1, -(-sum(hist.values()) * p // 100))
+    seen = 0
+    for k in keys:
+        seen += hist[k]
+        if seen >= rank:
+            return k
+    return keys[-1]
+
+
 def process_canonical_pages(infile: str, outfile: str, s3_client=None) -> None:
     """Process canonical page data and extract all text lines.
 
@@ -135,8 +147,7 @@ def process_canonical_pages(infile: str, outfile: str, s3_client=None) -> None:
         log.info("Found %d pages files matching prefix %s", len(page_files), infile)
 
         if not page_files:
-            log.warning("No files found matching S3 prefix: %s", infile)
-            return
+            raise FileNotFoundError(f"No pages files found under S3 prefix: {infile}")
     else:
         # Single file (S3 or local)
         page_files = [infile]
@@ -145,7 +156,8 @@ def process_canonical_pages(infile: str, outfile: str, s3_client=None) -> None:
     total_lines = 0
     total_pages = 0
     pages_without_lines = 0
-    line_lengths = []
+    # Histogram of line lengths (length -> count); keeps memory bounded.
+    line_lengths: Counter = Counter()
 
     # Open output file
     with smart_open.open(outfile, mode="w", encoding="utf-8") as f_out:
@@ -183,7 +195,7 @@ def process_canonical_pages(infile: str, outfile: str, s3_client=None) -> None:
                         for text_line in text_lines:
                             f_out.write(text_line + "\n")
                             total_lines += 1
-                            line_lengths.append(len(text_line))
+                            line_lengths[len(text_line)] += 1
 
                         total_pages += 1
 
@@ -194,9 +206,9 @@ def process_canonical_pages(infile: str, outfile: str, s3_client=None) -> None:
                                 total_lines,
                             )
 
-            except Exception as e:
-                log.error("Error processing page file %s: %s", page_file, e)
-                continue
+            except Exception:
+                log.exception("Error processing page file %s", page_file)
+                raise
 
     # Calculate statistics
     avg_lines_per_page = total_lines / total_pages if total_pages > 0 else 0
@@ -214,14 +226,15 @@ def process_canonical_pages(infile: str, outfile: str, s3_client=None) -> None:
     )
 
     if line_lengths:
-        line_lengths_array = np.array(line_lengths)
-        percentiles = [10, 25, 50, 75, 90, 95, 99]
+        lengths = sorted(line_lengths)
         log.info("Line length distribution:")
-        log.info("  Min: %d", np.min(line_lengths_array))
-        for p in percentiles:
-            log.info("  P%d: %d", p, np.percentile(line_lengths_array, p))
-        log.info("  Max: %d", np.max(line_lengths_array))
-        log.info("  Mean: %.2f", np.mean(line_lengths_array))
+        log.info("  Min: %d", lengths[0])
+        for p in [10, 25, 50, 75, 90, 95, 99]:
+            log.info("  P%d: %d", p, _percentile(line_lengths, lengths, p))
+        log.info("  Max: %d", lengths[-1])
+        log.info(
+            "  Mean: %.2f", sum(k * v for k, v in line_lengths.items()) / total_lines
+        )
 
     log.info("=" * 60)
     log.info("Output written to: %s", outfile)
@@ -285,7 +298,15 @@ def main():
         s3_client = get_s3_client()
 
     # Process the files
-    process_canonical_pages(arguments.infile, arguments.outfile, s3_client)
+    try:
+        process_canonical_pages(arguments.infile, arguments.outfile, s3_client)
+    except BaseException:
+        # Do not leave a partial output that make would treat as up to date.
+        if not arguments.outfile.startswith("s3://") and os.path.exists(
+            arguments.outfile
+        ):
+            os.remove(arguments.outfile)
+        raise
 
     log.info("Text extraction completed successfully")
 

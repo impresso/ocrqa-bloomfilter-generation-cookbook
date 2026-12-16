@@ -15,7 +15,7 @@ creation to ensure accurate word matching.
 Bloom filter sources:
 - Local file path: /path/to/filter.bloom
 - HuggingFace URL: https://huggingface.co/org/repo/resolve/revision/file.bloom
-- HuggingFace notation: hf://org/repo@revision/file.bloom
+- HuggingFace notation: hf://org/repo[@revision]/file.bloom (revision defaults to main)
 
 Usage:
     # JSONL mode (default) - local bloom filter
@@ -55,6 +55,7 @@ Output format (JSON):
 
 import argparse
 import json
+import re
 import sys
 
 from collections import defaultdict
@@ -120,25 +121,22 @@ def load_bloom_filter(bloom_filter_path: str) -> BloomFilter:
         return BloomFilter.open(local_path)
 
     elif bloom_filter_path.startswith("hf://"):
-        # Alternative notation: hf://org/repo@revision/filename
-        path_part = bloom_filter_path.replace("hf://", "")
-
-        if "@" not in path_part:
-            raise ValueError(
-                "Invalid HuggingFace notation. Expected:"
-                " hf://org/repo@revision/filename"
-            )
-
-        repo_part, rest = path_part.split("@", 1)
-
-        if "/" not in rest:
-            raise ValueError(
-                "Invalid HuggingFace notation. Expected:"
-                " hf://org/repo@revision/filename"
-            )
-
-        revision, filename = rest.split("/", 1)
-        repo_id = repo_part
+        # Alternative notation: hf://org/repo[@revision]/filename
+        # (revision defaults to main)
+        path_part = bloom_filter_path[len("hf://") :]
+        usage = (
+            "Invalid HuggingFace notation. Expected:"
+            " hf://org/repo[@revision]/filename"
+        )
+        parts = path_part.split("/", 2)
+        if len(parts) < 3 or not parts[2]:
+            raise ValueError(usage)
+        org, repo, filename = parts
+        repo, _, revision = repo.partition("@")
+        revision = revision or "main"
+        if not org or not repo:
+            raise ValueError(usage)
+        repo_id = f"{org}/{repo}"
 
         print(
             f"Downloading from HuggingFace: {repo_id} (revision: {revision}, file:"
@@ -160,22 +158,26 @@ def load_bloom_filter(bloom_filter_path: str) -> BloomFilter:
 
 def get_bloom_filter_version(bloom_filter_path: str) -> str:
     """
-    Extract the version number from the bloom filter file name.
+    Extract the normalization version from the bloom filter file name.
+
+    Only the file name is inspected, matching ``..._v{MAJOR}.{MINOR}...bloom``
+    (e.g. ``ocrqa-wp_v2.0.1-de.bloom``), so directories or revisions that
+    contain version-like strings cannot change the result.
 
     Args:
         bloom_filter_path: Path to the bloom filter file.
 
     Returns:
-        The version number (1 or 2).
+        The major version ("1" or "2").
     """
-    if "v1." in bloom_filter_path:
-        return "1"
-    elif "v2." in bloom_filter_path:
-        return "2"
-    else:
-        raise ValueError(
-            f"Unable to determine version from bloom filter path: {bloom_filter_path}"
-        )
+    name = bloom_filter_path.rstrip("/").rsplit("/", 1)[-1]
+    match = re.search(r"_v(\d+)\.\d+", name)
+    if match and match.group(1) in ("1", "2"):
+        return match.group(1)
+    raise ValueError(
+        f"Unable to determine normalization version from file name {name!r};"
+        " pass --subtokens-version 1 or 2"
+    )
 
 
 def process_jsonl_file(
@@ -184,13 +186,12 @@ def process_jsonl_file(
     """
     Process JSONL file and categorize words as known or unknown.
 
-    Applies the same normalization (subtokens()) as used during bloom filter creation
-    to ensure accurate word matching.
+    The ``freqs`` keys are already normalized subtokens and are checked as-is.
 
     Args:
         input_path: Path to BZ2-compressed JSONL file (can be S3 path)
         bloom_filter: Loaded bloom filter for word checking
-        subtokens_version: Version of the subtokens function to use.
+        subtokens_version: Unused; kept for a uniform interface with text mode.
 
     Returns:
         Tuple of (known_words, unknown_words) dicts with
@@ -216,14 +217,14 @@ def process_jsonl_file(
                     data = json.loads(line)
                     freqs = data.get("freqs", {})
 
-                    for word, count in freqs.items():
-                        # Apply same normalization as bloom filter creation
-                        tokens = subtokens(word, version=subtokens_version)
-                        for token in tokens:
-                            if token in bloom_filter:
-                                known_words[token] += count
-                            else:
-                                unknown_words[token] += count
+                    # Keys are already subtokens produced by the OCR QA
+                    # pipeline. Subtokenization is not idempotent (e.g. "'s"
+                    # would split again), so look them up unchanged.
+                    for token, count in freqs.items():
+                        if token in bloom_filter:
+                            known_words[token] += count
+                        else:
+                            unknown_words[token] += count
 
                     if line_num % 10000 == 0:
                         print(
@@ -411,7 +412,7 @@ Examples:
         help=(
             "Path to bloom filter file. Supports local paths, HuggingFace URLs "
             "(https://huggingface.co/org/repo/resolve/revision/file.bloom), "
-            "or HuggingFace notation (hf://org/repo@revision/file.bloom)"
+            "or HuggingFace notation (hf://org/repo[@revision]/file.bloom; default main)"
         ),
     )
     parser.add_argument(
@@ -427,6 +428,14 @@ Examples:
         "--encoding",
         default="utf-8",
         help="Text file encoding (only for --mode text, default: utf-8)",
+    )
+    parser.add_argument(
+        "--subtokens-version",
+        choices=["1", "2"],
+        help=(
+            "Normalization version of the filter. Default: taken from the file"
+            " name (_v1.x / _v2.x); required for generic names like wdict.bloom"
+        ),
     )
     parser.add_argument(
         "--pretty",
@@ -450,7 +459,9 @@ Examples:
 
     # Determine the bloom filter version
     try:
-        subtokens_version = get_bloom_filter_version(args.bloom_filter)
+        subtokens_version = args.subtokens_version or get_bloom_filter_version(
+            args.bloom_filter
+        )
         print(f"Using subtokens version: {subtokens_version}", file=sys.stderr)
     except ValueError as e:
         print(f"Error: {e}", file=sys.stderr)
