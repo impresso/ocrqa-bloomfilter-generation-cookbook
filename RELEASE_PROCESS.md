@@ -34,7 +34,7 @@ Rules:
 - Languages may be released separately (e.g. only `de` at 2.0.1). The release
   notes must state which languages a version covers.
 - A major bump must be coordinated with `impresso-pipelines` and
-  `impresso-ocr-qa-unigram`, because they choose the normalization that the
+  `impresso-language-identification-cookbook`, because they choose the normalization that the
   filter expects.
 
 Git tags in this repository are `v{VERSION}` (e.g. `v2.0.1`). If several
@@ -105,8 +105,7 @@ together with `.bloom.json` and `.bloom.log`.
   Take the build directory name from the actual `FP_PROB` and
   `ADAPTIVE_BASE_FREQ` of the config.
 - **Unknown-word rate:** compare the number of unknown tokens in `before.json`
-  and `after.json`. (`extract-{lang}` cannot test a local filter: it only reads
-  existing OCR QA results from S3.)
+  and `after.json`.
 
 ### 6. Write the release notes
 
@@ -190,7 +189,7 @@ have produced results with it.
 
 - Load the filter from the Hub (`hf://...`) in a fresh environment and check a
   few words.
-- Tell the maintainers of `impresso-pipelines` and `impresso-ocr-qa-unigram`
+- Tell the maintainers of `impresso-pipelines` and `impresso-language-identification-cookbook`
   about the new version, so they can update their default filter version.
 
 ## Checklist

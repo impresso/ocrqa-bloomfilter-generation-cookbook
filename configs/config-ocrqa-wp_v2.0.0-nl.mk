@@ -3,17 +3,10 @@
 #
 # This configuration file includes ALL settings for Dutch:
 # - Building bloom filters (VERSION, thresholds, sources)
-# - Using bloom filters in pipeline (S3, newspaper, bloom filter selection)
 #
 # Usage Examples:
 #   # Build Dutch bloom filter
 #   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-nl.mk nl-bloom
-#
-#   # Test with local bloom filter
-#   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-nl.mk USE_LOCAL_BLOOM=true extract-nl
-#
-#   # Use production HuggingFace filter
-#   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-nl.mk extract-nl triage-nl
 ###############################################################################
 
 ###############################################################################
@@ -56,39 +49,6 @@ HF_MODEL_DIR := OCR-quality-assessment-unigram
 
 # Logging level for build process
 LOGGING_LEVEL := INFO
-
-###############################################################################
-# PIPELINE CONFIGURATION (for using bloom filters)
-###############################################################################
-
-# Default newspaper for unknown word extraction
-# Empty by default (can be overridden)
-NEWSPAPER ?= $(EMPTY)
-
-# Extract language (can be overridden)
-EXTRACT_LANGUAGE ?= nl
-
-# S3 configuration for pipeline
-S3_BUCKET_OCRQA ?= 140-processed-data-sandbox
-PROCESS_LABEL_OCRQA ?= ocrqalexicon
-
-# OCR QA pipeline options
-OCRQA_LANGUAGES_OPTION ?= nl
-OCRQA_VERBOSE_OUTPUT_OPTION ?= --verbose-output
-
-# Bloom Filter Selection
-# Toggle between local (testing) and HuggingFace (production) bloom filters
-# Set USE_LOCAL_BLOOM=true to use locally built filter, false for production
-USE_LOCAL_BLOOM ?= false
-
-ifeq ($(USE_LOCAL_BLOOM),true)
-  # Local bloom filter path (built by this config)
-  # Path includes FP_PROB and $(LANGUAGE)_ADAPTIVE_BASE_FREQ for reproducibility
-  OCRQA_BLOOMFILTERS_OPTION ?= build.d/fp_prob_$(FP_PROB)_base_$($(LANGUAGE)_ADAPTIVE_BASE_FREQ)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
-else
-  # Production HuggingFace bloom filter
-  OCRQA_BLOOMFILTERS_OPTION ?= hf://impresso-project/OCR-quality-assessment-unigram/ocrqa-wp_v$(VERSION)-nl.bloom
-endif
 
 ###############################################################################
 # Dutch Threshold Details

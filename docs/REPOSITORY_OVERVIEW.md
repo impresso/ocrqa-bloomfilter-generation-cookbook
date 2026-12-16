@@ -11,7 +11,7 @@ flowchart TB
 
         PIPE[["impresso-pipelines<br/>🔌 Low-Code Pipeline API<br/>🔧 Normalization & Tokenization<br/>📦 Wrapper Functions"]]
 
-        PROC[["impresso-ocr-qa-unigram<br/>⚙️ Make-based Build Procedure<br/>🏭 Mass Document Processing"]]
+        PROC[["impresso-language-identification-cookbook<br/>⚙️ Make-based Corpus Processing<br/>🏭 Language identification + OCR QA"]]
     end
 
     subgraph HuggingFace["🤗 HuggingFace Hub"]
@@ -56,7 +56,7 @@ flowchart TB
 | `ocrqa-bloomfilter-generation-cookbook` (this one) | [GitHub](https://github.com/impresso/ocrqa-bloomfilter-generation-cookbook) | Builds the filters from Wikipedia frequencies and curated lists; curation tools |
 | `OCR-quality-assessment-unigram` | [HuggingFace](https://huggingface.co/impresso-project/OCR-quality-assessment-unigram) (submodule here) | Stores the published filter versions |
 | `impresso-pipelines` | [GitHub](https://github.com/impresso/impresso-pipelines), PyPI | Normalization and tokenization (`ocrqa_pipeline.subtokens`) used for building and applying filters; OCR QA pipeline API |
-| `impresso-ocr-qa-unigram` | [GitHub](https://github.com/impresso/impresso-ocr-qa-unigram) | Applies the filters to the Impresso collection on S3 |
+| `impresso-language-identification-cookbook` | [GitHub](https://github.com/impresso/impresso-language-identification-cookbook) | Applies the filters to the Impresso collection on S3 together with language identification (`langidentocrqa` configs) |
 
 Filters and pipeline must use the same normalization version; this repository
 pins the `impresso-pipelines` version in the `Pipfile`.
@@ -84,7 +84,7 @@ OCR-quality-assessment-unigram
 ```
 Impresso Content (S3)
     ↓
-impresso-ocr-qa-unigram
+impresso-language-identification-cookbook
     ├─ Download content
     ├─ Use impresso-pipelines API
     │   └─ Download Bloom filters from HuggingFace
@@ -97,7 +97,7 @@ Upload results to S3
 ### Feedback Loop
 
 ```
-Production Results (S3)
+Verbose OCR QA output
     ↓
 ocrqa-bloomfilter-generation-cookbook
     ├─ Extract unknown words
@@ -106,7 +106,7 @@ ocrqa-bloomfilter-generation-cookbook
     ↓
 Deploy improved filters to HuggingFace
     ↓
-impresso-ocr-qa-unigram uses updated filters
+impresso-language-identification-cookbook uses updated filters
 ```
 
 ## Contact
@@ -115,7 +115,7 @@ For questions about:
 
 - **Bloom filter creation**: See `ocrqa-bloomfilter-generation-cookbook` repository
 - **Pipeline usage**: See `impresso-pipelines` documentation
-- **Production processing**: See `impresso-ocr-qa-unigram` repository
+- **Production processing**: See `impresso-language-identification-cookbook` repository
 - **Bloom filter downloads**: Visit HuggingFace Hub
 
 **Project Contact:** [simon.clematide@uzh.ch](mailto:simon.clematide@uzh.ch)

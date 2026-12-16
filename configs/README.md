@@ -33,14 +33,11 @@ Threshold values per language are listed in
 - `VERSION` (file name) and `NORMALIZATION_VERSION` (1 or 2) are independent.
 - A new version gets new config files; published configs are not changed (see
   [RELEASE_PROCESS.md](../RELEASE_PROCESS.md)).
-- `NEWSPAPER` and `OCRQA_RESULTS_S3_PREFIX` select the OCR QA results that
-  `extract-{lang}` reads. The `OCRQA_*`, `S3_BUCKET_OCRQA`,
-  `PROCESS_LABEL_OCRQA` and `USE_LOCAL_BLOOM` variables are settings for the
-  OCR QA pipeline (`impresso-ocr-qa-unigram`); this repository's targets do not
-  use them. All use `?=` and can be overridden on the command line:
+- Configs only hold build settings. Applying the filters to the corpus is done by
+  the language identification pipeline (`impresso-language-identification-cookbook`).
+  All values use `?=` and can be overridden on the command line:
 
   ```bash
-  make CONFIG_LOCAL_MAKE=$CFG NEWSPAPER=EXP extract-fr
   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk LANGUAGE_LIST="de fr" all-blooms
   ```
 

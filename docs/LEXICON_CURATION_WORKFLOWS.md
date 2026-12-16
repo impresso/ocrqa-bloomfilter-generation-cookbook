@@ -6,10 +6,9 @@ This document describes the two main workflows for developing and curating lexic
 
 Lexicon curation can work in two complementary ways:
 
-1. **Workflow A: Analyze OCR QA Results** (Production feedback loop)
+1. **Workflow A: Curate Unknowns from OCR QA Output** (Production feedback loop)
 
-   - Analyze results from OCR QA application on real newspaper data
-   - Typically stored on S3 from production pipelines
+   - Analyze verbose OCR QA output on real newspaper data
    - Identifies words that real OCR texts contain but aren't in the bloom filter
 
 2. **Workflow B: Check Frequency Dictionaries** (Proactive testing)
@@ -21,60 +20,54 @@ Both workflows feed into the same curation process, where unknown words are clas
 
 ---
 
-## Workflow A: Analyze OCR QA Results (Production Feedback)
-
-> **Note:** The `triage-<lang>` make targets (`cookbook-repo-addons/triage.mk`) were removed. Corpus OCR-QA processing now runs in `impresso-language-identification-cookbook` (`langidentocrqa` configs); the old `ocrqalexicon` S3 results no longer exist. Steps below remain as background; run the Python tools directly on extracted unknown words.
+## Workflow A: Curate Unknowns from OCR QA Output (Production Feedback)
 
 ### Purpose
 
-Extract and curate unknown words from actual OCR processing results stored on S3.
+Curate unknown words that a bloom filter reported on real newspaper text.
 
-### When to Use
+### Input
 
-- After running OCR QA on newspaper data
-- To improve bloom filter based on real production data
-- Continuous improvement: identify missed legitimate words
+`lib/extract_unknown_words.py` reads OCR QA JSONL output that lists
+`unknown_words` per content item (verbose OCR QA output), from a local file
+(`--input_file`) or from S3 (`--s3-prefix`).
+
+Corpus-scale OCR QA now runs in the language identification pipeline
+(`impresso-language-identification-cookbook`, `langidentocrqa` configs), and its
+output does not include unknown words. The make targets of the former S3-based
+workflow (`extract-<lang>`, `triage-<lang>`) and the old `ocrqalexicon` S3
+results are gone. Use this workflow with verbose OCR QA output you produce
+yourself; otherwise use Workflow B.
 
 ### Process
 
-#### 1. Extract Unknown Words from S3
-
-Extract unknown words from existing OCR QA results (verbose output of the
-`impresso-ocr-qa-unigram` pipeline). The target only reads them: the unknown
-words are those of the filter used in that run. Select the run with
-`OCRQA_RESULTS_S3_PREFIX` (default: the results of the 1.0.5 filters):
+#### 1. Extract Unknown Words
 
 ```bash
-# Extract French unknowns from newspaper processing results
-make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk \
-     NEWSPAPER=FedGazFr \
-     extract-fr
-```
-
-This runs:
-
-```bash
+mkdir -p build.d/triage-fr
 python lib/extract_unknown_words.py \
-    --s3-prefix $OCRQA_RESULTS_S3_PREFIX/FedGazFr \
-    -e build.d/triage-fr/FedGazFr.txt \
-    -t build.d/triage-fr/FedGazFr.tsv \
+    --input_file ocrqa-verbose-fr.jsonl \
+    -t build.d/triage-fr/unknowns.tsv \
+    -e build.d/triage-fr/unknowns.txt \
     -l fr
 ```
 
 **Output:**
 
-- `build.d/triage-fr/FedGazFr.txt`: List of unknown words (one per line)
-- `build.d/triage-fr/FedGazFr.tsv`: Unknown words with frequencies (TSV format)
+- `build.d/triage-fr/unknowns.txt`: unknown words with frequency >= `--min-freq` (one per line)
+- `build.d/triage-fr/unknowns.tsv`: unknown words with frequencies
 
 #### 2. Curate Words Interactively
 
-Review and classify unknown words:
-
 ```bash
-make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk \
-     NEWSPAPER=FedGazFr \
-     MAX_ANNOTATIONS=50 \
-     triage-fr
+python lib/triage_script.py \
+    --max-annotation 50 \
+    --unclear_file lex/fr/unclear_words.txt \
+    --ocr_error_file lex/fr/ocr_errors.nw.txt \
+    --realword_ocr_error_file lex/fr/realword_ocr_errors.nw.txt \
+    --old_spelling_file lex/fr/old_spelling.rw.txt \
+    --modern_spelling_file lex/fr/modern_spelling.rw.txt \
+    build.d/triage-fr/unknowns.txt
 ```
 
 This presents words one-by-one for classification:
@@ -253,12 +246,12 @@ diff <(jq '.unknowns | length' fr-wiki-coverage.json) \
 
 | Aspect            | Workflow A: OCR QA Results           | Workflow B: Frequency Dictionaries |
 | ----------------- | ------------------------------------ | ---------------------------------- |
-| **Data Source**   | Real newspaper OCR results (S3)      | Wikipedia frequency dictionaries   |
+| **Data Source**   | Verbose OCR QA output on newspapers  | Wikipedia frequency dictionaries   |
 | **Purpose**       | Improve based on production feedback | Proactive quality assurance        |
 | **Coverage**      | Domain-specific (newspapers)         | General language coverage          |
 | **Frequency**     | After production runs                | Before deployment / on demand      |
 | **Unknown Types** | Real OCR errors + missed words       | Missed legitimate words            |
-| **Automation**    | Requires S3 access, pipeline run     | Can run locally anytime            |
+| **Automation**    | Requires a verbose OCR QA run        | Can run locally anytime            |
 | **Value**         | Identifies real-world issues         | Identifies systematic gaps         |
 
 ---
@@ -287,7 +280,7 @@ For optimal lexicon quality, use both workflows:
 
 **Workflow A**: Regular curation cycles
 
-- Monthly/quarterly: extract unknowns from S3
+- After a verbose OCR QA run: extract unknowns
 - Curate high-frequency unknowns
 - Update lexicons and rebuild filters
 
@@ -302,7 +295,7 @@ For optimal lexicon quality, use both workflows:
 
 ### Extraction
 
-- `lib/extract_unknown_words.py` - Extract unknowns from S3 OCR QA results
+- `lib/extract_unknown_words.py` - Extract unknowns from verbose OCR QA output (local file or S3)
 - `lib/check_words_bloom.py` - Check words against bloom filter
 
 ### Curation
@@ -318,9 +311,8 @@ For optimal lexicon quality, use both workflows:
 ### Makefile Targets
 
 ```bash
-# Workflow A targets
-make extract-fr          # Extract unknowns from S3
-make fr-bloom            # Rebuild bloom filter
+# Rebuild a bloom filter
+make fr-bloom
 
 # Workflow B (manual)
 python lib/check_words_bloom.py <freq_file> <bloom_filter> > coverage.json
@@ -341,13 +333,13 @@ python lib/check_words_bloom.py --mode text \
     build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.0-fr.bloom \
     > coverage-before.json
 
-# 2. Extract production unknowns (Workflow A)
-make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk \
-     NEWSPAPER=FedGazFr extract-fr
+# 2. Extract production unknowns (Workflow A, needs verbose OCR QA output)
+python lib/extract_unknown_words.py --input_file ocrqa-verbose-fr.jsonl \
+    -e build.d/triage-fr/unknowns.txt -l fr
 
-# 3. Curate both sources
-make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk \
-     MAX_ANNOTATIONS=100 triage-fr
+# 3. Curate (see Workflow A, step 2, for all lexicon file options)
+python lib/triage_script.py --max-annotation 100 \
+    --unclear_file lex/fr/unclear_words.txt build.d/triage-fr/unknowns.txt
 
 # 4. Rebuild bloom filter
 make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk fr-bloom
