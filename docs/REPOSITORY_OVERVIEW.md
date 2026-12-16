@@ -59,7 +59,7 @@ flowchart TB
 | `impresso-language-identification-cookbook` | [GitHub](https://github.com/impresso/impresso-language-identification-cookbook) | Applies the filters to the Impresso collection on S3 together with language identification (`langidentocrqa` configs) |
 
 Filters and pipeline must use the same normalization version; this repository
-pins the `impresso-pipelines` version in the `Pipfile`.
+pins the `impresso-pipelines` version in `pyproject.toml`.
 
 ## Data Flow
 

@@ -60,7 +60,7 @@ Keep the old configs: they are needed to rebuild earlier versions.
 - No word appears in both a `*.rw.txt` and a `*.nw.txt` file of the same
   language.
 - `lex/{lang}/unclear_words.txt` has been triaged, or deliberately left open.
-- `Pipfile.lock` pins the `impresso-pipelines` version whose normalization
+- `uv.lock` pins the `impresso-pipelines` version whose normalization
   matches `NORMALIZATION_VERSION`.
 
 ### 3. Run the tests

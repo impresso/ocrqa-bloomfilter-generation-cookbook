@@ -68,7 +68,7 @@ Details: [docs/DETAILED_APPROACH.md](docs/DETAILED_APPROACH.md),
 
 3. Install Python packages:
    ```sh
-   PIPENV_VENV_IN_PROJECT=enabled make setup
+   uv sync --dev
    ```
 
 ## Lexicon Curation

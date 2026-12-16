@@ -113,11 +113,7 @@ This is the second line with word23 glued together.
 - `smart_open`: For reading from S3 and local files
 - `impresso_cookbook`: For S3 client setup and utilities
 
-Install dependencies:
-
-```bash
-pip install smart_open boto3
-```
+Both are installed by `uv sync --dev`.
 
 ## Example Workflow
 

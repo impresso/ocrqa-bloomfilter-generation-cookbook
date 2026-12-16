@@ -89,7 +89,7 @@ used. Details: `docs/ADAPTIVE_FREQUENCY_THRESHOLD.md`, `docs/MAKEFILE_GUIDE.md`.
 
 | Layer          | Technology                                     |
 | -------------- | ---------------------------------------------- |
-| Language       | Python 3.11+ (managed via pipenv)              |
+| Language       | Python 3.12 (managed via uv)                |
 | Build          | GNU Make                                       |
 | Bloom filters  | `pybloomfilter` (mmap3)                        |
 | Cloud I/O      | `smart_open`, `boto3` (S3)                     |
@@ -134,4 +134,4 @@ Wikipedia Unigrams + Curated Word Lists
 
 - **S3** (optional): only `lib/extract_unknown_words.py --s3-prefix` reads OCR QA output from S3 (requires AWS credentials)
 - **HuggingFace Hub**: `OCR-quality-assessment-unigram` model repo (requires HF token)
-- **impresso-pipelines**: Must be installed for normalization (see `Pipfile`)
+- **impresso-pipelines**: Must be installed for normalization (see `pyproject.toml`)

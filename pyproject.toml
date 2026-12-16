@@ -1,0 +1,37 @@
+[project]
+name = "ocrqa-bloomfilter-generation-cookbook"
+version = "0.0.0"
+description = "Build OCR-QA bloom filters for impresso and publish them to Hugging Face"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "python-dotenv",
+    "smart-open[s3,zst]~=7.4",
+    "pybloomfiltermmap3",
+    "jsonlines",
+    "huggingface-hub",
+    "boto3==1.35.95",
+    "impresso-cookbook",
+    # pinned: defines the filters' normalization
+    "impresso-pipelines[ocrqa]",
+    "zstandard",
+    "numpy",
+    "sacremoses",
+    "wikiextractor",
+]
+
+[dependency-groups]
+dev = [
+    "jupyter",
+    "ipykernel",
+    "pytest~=7.2",
+    "pytest-cov~=4.0",
+    "flake8~=6.0",
+    "mypy~=1.2",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+impresso-cookbook = { path = "cookbook/lib", editable = true }
+impresso-pipelines = { git = "https://github.com/impresso/impresso-pipelines.git", tag = "v0.6.0.0" }

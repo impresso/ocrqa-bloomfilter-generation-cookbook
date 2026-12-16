@@ -12,7 +12,6 @@ $(call log.info, LOGGING_LEVEL)
 
 include cookbook/make_settings.mk
 include cookbook/setup.mk
-include cookbook/setup_python.mk
 
 ###############################################################################
 # BLOOM FILTER CONFIGURATION
@@ -246,24 +245,31 @@ sort-lexicons:
 	done
 
 ###############################################################################
+# TARGET: setup-uv
+#: Installs the locked Python environment into .venv with uv
+setup:: setup-uv
+setup-uv:
+	uv sync --dev
+.PHONY: setup-uv
+
 # TESTING
 ###############################################################################
 
 .PHONY: test test-cov test-unit lint type-check qa
 test:
-	pipenv run pytest tests/ -v
+	uv run pytest tests/ -v
 
 test-cov:
-	pipenv run pytest tests/ -v --cov=lib --cov-report=html --cov-report=term
+	uv run pytest tests/ -v --cov=lib --cov-report=html --cov-report=term
 
 test-unit:
-	pipenv run pytest tests/ -v -m "unit"
+	uv run pytest tests/ -v -m "unit"
 
 lint:
-	pipenv run flake8 lib/ tests/ --max-line-length=88 --extend-ignore=E203,W503
+	uv run flake8 lib/ tests/ --max-line-length=88 --extend-ignore=E203,W503
 
 type-check:
-	pipenv run mypy lib/ --ignore-missing-imports
+	uv run mypy lib/ --ignore-missing-imports
 
 qa: test lint type-check
 	@echo "All quality checks passed!"
