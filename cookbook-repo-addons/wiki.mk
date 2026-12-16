@@ -54,13 +54,13 @@ $(WIKI_WORK_DIR)/$(1)/preprocessed-$(WIKI_UNICODENORM)/wiki.tokens.txt.bz2: $(WI
 	@mkdir -p $$(@D)
 	rm -f $$@
 	bzcat $$< | python3 lib/wiki/preprocess.py -bdepl -s ÷ -u $(WIKI_UNICODENORM) /dev/stdin \
-		| bzip2 -c > $$@
+		| bzip2 -c > $$@.tmp && mv $$@.tmp $$@
 
 wiki-unigram-$(1): lex/$(1)/$(1)wiki.unigram.freq.tsv.bz2
 
 lex/$(1)/$(1)wiki.unigram.freq.tsv.bz2: $(WIKI_WORK_DIR)/$(1)/preprocessed-$(WIKI_UNICODENORM)/wiki.tokens.txt.bz2
 	@mkdir -p $$(@D)
-	bzcat $$< | python3 lib/wiki/freqdist_word_count.py | bzip2 -c > $$@
+	bzcat $$< | python3 lib/wiki/freqdist_word_count.py | bzip2 -c > $$@.tmp && mv $$@.tmp $$@
 	@echo "Generated $$@"
 
 endef

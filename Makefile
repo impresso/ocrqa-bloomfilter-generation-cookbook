@@ -11,6 +11,11 @@ $(call log.info, CONFIG_LOCAL_MAKE)
 $(call log.info, LOGGING_LEVEL)
 
 include cookbook/make_settings.mk
+
+# The cookbook runs recipes in dash, which has no pipefail, so a failed
+# zstdcat/bzcat in a pipeline would go unnoticed. Use bash with pipefail.
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -ec
 include cookbook/setup.mk
 
 ###############################################################################
