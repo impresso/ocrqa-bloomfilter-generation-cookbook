@@ -28,9 +28,11 @@ Curate unknown words that a bloom filter reported on real newspaper text.
 
 ### Input
 
-`lib/extract_unknown_words.py` reads OCR QA JSONL output that lists
-`unknown_words` per content item (verbose OCR QA output), from a local file
+`lib/extract_unknown_words.py` reads verbose OCR QA JSONL output, from a local file
 (`--input_file`) or from S3 (`--s3-prefix`).
+Each record needs a language code `lg` and an `unk_freq` object that maps
+unknown words to their counts, e.g. `{"lg": "fr", "unk_freq": {"mot": 3}}`.
+Records in other languages or without `unk_freq` are skipped.
 
 Corpus-scale OCR QA now runs in the language identification pipeline
 (`impresso-language-identification-cookbook`, `langidentocrqa` configs), and its

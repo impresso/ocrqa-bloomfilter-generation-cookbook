@@ -89,7 +89,7 @@ used. Details: `docs/ADAPTIVE_FREQUENCY_THRESHOLD.md`, `docs/MAKEFILE_GUIDE.md`.
 
 | Layer          | Technology                                     |
 | -------------- | ---------------------------------------------- |
-| Language       | Python 3.11+ (managed via uv)              |
+| Language       | Python 3.12 (managed via uv)                |
 | Build          | GNU Make                                       |
 | Bloom filters  | `pybloomfilter` (mmap3)                        |
 | Cloud I/O      | `smart_open`, `boto3` (S3)                     |
