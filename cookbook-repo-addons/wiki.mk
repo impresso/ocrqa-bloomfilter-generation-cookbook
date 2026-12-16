@@ -53,12 +53,19 @@ $(WIKI_WORK_DIR)/$(1)/tokenized/wiki.tokens.txt.bz2: $(WIKI_WORK_DIR)/$(1)/wikie
 $(WIKI_WORK_DIR)/$(1)/preprocessed-$(WIKI_UNICODENORM)/wiki.tokens.txt.bz2: $(WIKI_WORK_DIR)/$(1)/tokenized/wiki.tokens.txt.bz2
 	@mkdir -p $$(@D)
 	rm -f $$@
-	bzcat $$< | python3 lib/wiki/preprocess.py -bdepl -s ÷ -u $(WIKI_UNICODENORM) /dev/stdin \
+	bzcat $$< | python3 lib/wiki/preprocess.py -bdel -s ÷ -u $(WIKI_UNICODENORM) /dev/stdin \
 		| bzip2 -c > $$@.tmp && mv $$@.tmp $$@
 
-wiki-unigram-$(1): lex/$(1)/$(1)wiki.unigram.freq.tsv.bz2
+# The frequencies are built in the work directory and copied into the
+# versioned lex/ file only when wiki-unigram-$(1) is requested explicitly.
+# lex/ has no rule of its own, so a normal Bloom build never rebuilds it
+# from a fresh Wikipedia dump.
+wiki-unigram-$(1): $(WIKI_WORK_DIR)/$(1)/$(1)wiki.unigram.freq.tsv.bz2
+	@mkdir -p lex/$(1)
+	cp $$< lex/$(1)/$(1)wiki.unigram.freq.tsv.bz2
+	@echo "Updated lex/$(1)/$(1)wiki.unigram.freq.tsv.bz2"
 
-lex/$(1)/$(1)wiki.unigram.freq.tsv.bz2: $(WIKI_WORK_DIR)/$(1)/preprocessed-$(WIKI_UNICODENORM)/wiki.tokens.txt.bz2
+$(WIKI_WORK_DIR)/$(1)/$(1)wiki.unigram.freq.tsv.bz2: $(WIKI_WORK_DIR)/$(1)/preprocessed-$(WIKI_UNICODENORM)/wiki.tokens.txt.bz2
 	@mkdir -p $$(@D)
 	bzcat $$< | python3 lib/wiki/freqdist_word_count.py | bzip2 -c > $$@.tmp && mv $$@.tmp $$@
 	@echo "Generated $$@"
