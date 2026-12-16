@@ -11,7 +11,7 @@ Four-repo ecosystem:
 1. **This repo** — generates Bloom filters from Wikipedia frequency data + curated word lists
 2. **HuggingFace Hub** (`OCR-quality-assessment-unigram`) — distributes production filters
 3. **impresso-pipelines** — provides normalization/tokenization (Python package dependency)
-4. **impresso-ocr-qa-unigram** — consumes filters for mass document processing via S3
+4. **impresso-language-identification-cookbook** — applies the published filters to the corpus (`langidentocrqa` configs)
 
 ## Key Files & Directories
 
@@ -19,7 +19,7 @@ Four-repo ecosystem:
 | ---------------------------------- | -------------------------------------------------------------- |
 | `lib/ocrqa_create_bloom_filter.py` | Core bloom filter builder (adaptive thresholds, metadata)      |
 | `lib/triage_script.py`             | Interactive TUI for manual word curation                       |
-| `lib/extract_unknown_words.py`     | Pulls unknown words from S3 for curation                       |
+| `lib/extract_unknown_words.py`     | Extracts unknown words from verbose OCR QA output (file or S3) |
 | `lib/merge_triage_results.py`      | Merges curated results back into lexicon files                 |
 | `lib/check_words_bloom.py`         | Validates bloom filter coverage                                |
 | `lib/wiki/`                        | Wikipedia dump tokenization, normalization, and unigram counts |
@@ -112,13 +112,13 @@ Tests cover: bloom filter creation, adaptive/legacy threshold calculations, norm
 
 ```
 Wikipedia Unigrams + Curated Word Lists
-    ↓ extract_unknown_words.py  (pulls from S3)
+    ↓ extract_unknown_words.py  (from verbose OCR QA output)
     ↓ triage_script.py          (manual TUI classification)
     ↓ merge_triage_results.py   (updates .rw.txt / .nw.txt)
     ↓ ocrqa_create_bloom_filter.py  (builds filter)
     → .bloom + .bloom.json + .bloom.log
     → HuggingFace Hub
-    → impresso-pipelines / impresso-ocr-qa-unigram
+    → impresso-pipelines / impresso-language-identification-cookbook
 ```
 
 ## Coding Conventions
@@ -132,6 +132,6 @@ Wikipedia Unigrams + Curated Word Lists
 
 ## External Dependencies
 
-- **S3 bucket**: `140-processed-data-sandbox` (requires AWS credentials)
+- **S3** (optional): only `lib/extract_unknown_words.py --s3-prefix` reads OCR QA output from S3 (requires AWS credentials)
 - **HuggingFace Hub**: `OCR-quality-assessment-unigram` model repo (requires HF token)
 - **impresso-pipelines**: Must be installed for normalization (see `Pipfile`)

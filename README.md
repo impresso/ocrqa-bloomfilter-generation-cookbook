@@ -24,9 +24,6 @@ python lib/check_words_bloom.py --mode text sample.txt \
 
 # 3. Deploy to HuggingFace Bloom filter repository
 make CONFIG_LOCAL_MAKE=$CFG deploy-fr-bloom
-
-# 4. Curate unknown words from existing OCR QA results on S3
-make CONFIG_LOCAL_MAKE=$CFG extract-fr triage-fr
 ```
 
 Configs exist per language (`config-ocrqa-wp_v2.0.0-{de,fr,en,lb,nl}.mk`) and for
