@@ -9,10 +9,21 @@ Dates are those of the HuggingFace commits. Versions before 2.0.1 were
 published before this release process existed: their files were updated in
 place after first publication, and they have no git tag in this repository.
 
-## Unreleased (2.0.1)
+## 2.0.1 — 2026-12-16
 
-Languages: de, nl
+Languages: de, en, fr, nl
 
+- Published `ocrqa-wp_v2.0.1-{de,en,fr,nl}.bloom` (with `.bloom.json` and
+  `.bloom.log`) to HuggingFace, `FP_PROB=0.00005`, `min_frequency=2`:
+  - `de`: base 2500.0 / exponent 2.0 (**898,812** entries) — added curated
+    modern Swiss-German words and ~4,000 verified 19th-century historical
+    spellings (`lex/de/modern_spelling.rw.txt`, `lex/de/old_spelling.rw.txt`).
+  - `fr`: base 2500.0 / exponent 2.0 (**868,155** entries) — added curated
+    hyphenated compounds, Swiss-French terms/places/surnames, and 19th-century
+    old spellings (`lex/fr/modern_spelling.rw.txt`, `lex/fr/old_spelling.rw.txt`).
+  - `en`: base 4000.0 / exponent 2.72 (**1,388,185** entries) — first v2
+    English release; added curated historical English words from Overproof GT
+    (`lex/en/modern_spelling.rw.txt`, `lex/en/old_spelling.rw.txt`).
 - Dutch (`nl`): added Dutch language support, `configs/config-ocrqa-wp_v2.0.0-nl.mk`,
   `lex/nl/` (including `nlwiki.unigram.freq.tsv.bz2`), and published
   `ocrqa-wp_v2.0.0-nl.bloom` (base 2500.0 / exponent 2.0, 257,699 entries) on

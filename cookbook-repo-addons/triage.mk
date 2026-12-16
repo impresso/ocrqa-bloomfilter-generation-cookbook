@@ -39,3 +39,29 @@ triage-$(EXTRACT_LANGUAGE):
 	$(LEX_DIR)/realword_ocr_errors.nw.txt \
 	$(LEX_DIR)/old_spelling.rw.txt \
 	$(LEX_DIR)/modern_spelling.rw.txt
+
+# Triage any TSV with a header line whose first column is the word, e.g. the
+# candidate lists of impresso-reocr-cookbook (reports.d/...). The other
+# columns are shown next to each word.
+#   make triage-tsv-de TRIAGE_TSV=../impresso-reocr-cookbook/reports.d/fzg_bnn_10sample/falsely_known_de_ocr_errors_v201.tsv
+TRIAGE_TSV ?=
+
+triage-tsv-$(EXTRACT_LANGUAGE):
+	@test -n "$(TRIAGE_TSV)" || { echo "Set TRIAGE_TSV=path/to/file.tsv"; exit 1; }
+	@python lib/triage_script.py \
+	--header \
+	--max-annotation $(MAX_ANNOTATIONS) \
+	--unclear_file $(LEX_DIR)/unclear_words.txt \
+	--ocr_error_file $(LEX_DIR)/ocr_errors.nw.txt \
+	--realword_ocr_error_file $(LEX_DIR)/realword_ocr_errors.nw.txt \
+	--old_spelling_file $(LEX_DIR)/old_spelling.rw.txt \
+	--modern_spelling_file $(LEX_DIR)/modern_spelling.rw.txt \
+	$(TRIAGE_TSV)
+	@echo "Merging curated words into lexicon files..."
+	@python lib/merge_triage_results.py \
+	--diff-tool "$(DIFF_TOOL)" \
+	$(LEX_DIR)/unclear_words.txt \
+	$(LEX_DIR)/ocr_errors.nw.txt \
+	$(LEX_DIR)/realword_ocr_errors.nw.txt \
+	$(LEX_DIR)/old_spelling.rw.txt \
+	$(LEX_DIR)/modern_spelling.rw.txt

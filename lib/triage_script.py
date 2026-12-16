@@ -102,6 +102,14 @@ def main():
         help="Maximum number of words to present to the curator (default: 100)",
     )
     parser.add_argument(
+        "--header",
+        action="store_true",
+        help=(
+            "The first line of the input is a header: skip it and show the other"
+            " columns as name=value next to each word (e.g. freq, top_correction)"
+        ),
+    )
+    parser.add_argument(
         "--input-is-morph-analysis",
         action="store_true",
         help="The input file is morphological analyzer output (TSV)",
@@ -156,6 +164,10 @@ def main():
         args.modern_spelling_file + ".new", "a", encoding="utf-8"
     ) as modern_spelling_file_new:
 
+        column_names = []
+        if args.header:
+            column_names = infile.readline().rstrip("\n").split("\t")
+
         for line in infile:
             if annotation_count >= args.max_annotation:
                 print("Reached maximum annotation limit. Stopping...")
@@ -184,7 +196,13 @@ def main():
                 end="",
                 flush=True,
             )
-            print(f"Presenting word: {word}")
+            context = ""
+            if len(parts) > 1 and not args.input_is_morph_analysis:
+                names = column_names[1:] or [str(i) for i in range(1, len(parts))]
+                context = "   " + "  ".join(
+                    f"{n}={v}" for n, v in zip(names, parts[1:])
+                )
+            print(f"Presenting word: {word}{context}")
             key = get_single_char().strip().lower()
             print(key)  # Print the key to show feedback to the user
             if key == "e":

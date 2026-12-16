@@ -1,6 +1,7 @@
 allgemeinhét
 autorite'ten
 battery
+befreiong
 begriewnes
 begriéwnes
 bemièrkt
@@ -26,12 +27,6 @@ erönnerong
 éschte
 éschten
 eso'guer
-befreiong
-letzeburgerstrôss
-otherstrôss
-rümelingen
-uelzechtstrôss
-verke'her
 feirege
 franse
 franse'sch
@@ -70,6 +65,7 @@ le'wen
 leichendengscht
 leidd
 letzeburger
+letzeburgerstrôss
 luxembourg-battery
 mâchen
 matgedélt
@@ -81,11 +77,13 @@ ne'deg
 o'ni
 öm
 opgezun
+otherstrôss
 patriotesch
 pe'teng
 polizeibüro
 polizeiorganen
 regirong
+rümelingen
 sche'n
 schwe'er
 se'er
@@ -93,10 +91,12 @@ sectio'n
 situatio'n
 stierwsakramenten
 tratten
+uelzechtstrôss
 unio'n
 ve'er
 verhassten
 verhöllefen
+verke'her
 verme'ßt
 vertriéder
 vve
