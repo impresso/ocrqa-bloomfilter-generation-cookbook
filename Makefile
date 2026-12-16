@@ -300,6 +300,5 @@ help::
 
 .DEFAULT_GOAL := help
 
-include cookbook-repo-addons/triage.mk
 include cookbook-repo-addons/triage_morph.mk
 include cookbook-repo-addons/wiki.mk
