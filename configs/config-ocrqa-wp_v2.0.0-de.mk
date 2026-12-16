@@ -10,7 +10,7 @@
 #   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk de-bloom
 #
 #   # Test with local bloom filter
-#   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk USE_LOCAL_BLOOM=true triage-de-gertwol
+#   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk USE_LOCAL_BLOOM=true triage-de-morph
 #
 #   # Use production HuggingFace filter
 #   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-de.mk extract-de
@@ -43,9 +43,9 @@ FREQ_THRESHOLD_MODE := adaptive
 
 # German-specific thresholds (large Wikipedia ~2.8M articles)
 # Aggressive filtering for large corpus
-MIN_FREQUENCY := 2
-ADAPTIVE_BASE_FREQ := 2500.0
-ADAPTIVE_EXPONENT := 2.0
+$(LANGUAGE)_MIN_FREQUENCY := 2
+$(LANGUAGE)_ADAPTIVE_BASE_FREQ := 2500.0
+$(LANGUAGE)_ADAPTIVE_EXPONENT := 2.0
 
 # Task and Model identifiers
 TASK := ocrqa
@@ -68,7 +68,7 @@ NEWSPAPER ?= FedGazDe
 EXTRACT_LANGUAGE ?= de
 
 # S3 configuration for pipeline
-S3_BUCKET_OCRQA ?= 40-processed-data-sandbox
+S3_BUCKET_OCRQA ?= 140-processed-data-sandbox
 PROCESS_LABEL_OCRQA ?= ocrqalexicon
 
 # OCR QA pipeline options
@@ -82,8 +82,8 @@ USE_LOCAL_BLOOM ?= false
 
 ifeq ($(USE_LOCAL_BLOOM),true)
   # Local bloom filter path (built by this config)
-  # Path includes FP_PROB and ADAPTIVE_BASE_FREQ for reproducibility
-  OCRQA_BLOOMFILTERS_OPTION ?= build.d/fp_prob_$(FP_PROB)_base_$(ADAPTIVE_BASE_FREQ)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
+  # Path includes FP_PROB and $(LANGUAGE)_ADAPTIVE_BASE_FREQ for reproducibility
+  OCRQA_BLOOMFILTERS_OPTION ?= build.d/fp_prob_$(FP_PROB)_base_$($(LANGUAGE)_ADAPTIVE_BASE_FREQ)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
 else
   # Production HuggingFace bloom filter
   OCRQA_BLOOMFILTERS_OPTION ?= hf://impresso-project/OCR-quality-assessment-unigram/ocrqa-wp_v$(VERSION)-de.bloom
@@ -93,11 +93,11 @@ endif
 # German Threshold Details
 ###############################################################################
 #
-# German configuration (base=3500.0, exp=2.0, min=2):
+# German configuration (base=2500.0, exp=2.0, min=2):
 # Large Wikipedia (~2.8M articles) - aggressive filtering
-# - 1-char:  3500  | 2-char:  875  | 3-char:  388  | 4-char:  218
-# - 5-char:  140   | 7-char:  71   | 10-char: 35   | 15-char: 15
-# - 20-char: 8     | 25-char: 5    | 30-char: 3    | 35+char: 2 (floor)
+# - 1-char:  2500  | 2-char:  625  | 3-char:  277  | 4-char:  156
+# - 5-char:  100   | 7-char:  51   | 10-char: 25   | 15-char: 11
+# - 20-char: 6     | 30-char: 2
 #
 # This calibration ensures aggressive filtering for the large German Wikipedia
 # corpus while maintaining reasonable acceptance of legitimate rare words.

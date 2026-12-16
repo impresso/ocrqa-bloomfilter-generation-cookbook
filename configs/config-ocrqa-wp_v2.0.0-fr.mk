@@ -43,9 +43,9 @@ FREQ_THRESHOLD_MODE := adaptive
 
 # French-specific thresholds (large Wikipedia ~2.5M articles)
 # Aggressive filtering for large corpus
-MIN_FREQUENCY := 2
-ADAPTIVE_BASE_FREQ := 4500.0
-ADAPTIVE_EXPONENT := 2.0
+$(LANGUAGE)_MIN_FREQUENCY := 2
+$(LANGUAGE)_ADAPTIVE_BASE_FREQ := 2500.0
+$(LANGUAGE)_ADAPTIVE_EXPONENT := 2.0
 
 # Task and Model identifiers
 TASK := ocrqa
@@ -68,7 +68,7 @@ NEWSPAPER ?= FedGazFr
 EXTRACT_LANGUAGE ?= fr
 
 # S3 configuration for pipeline
-S3_BUCKET_OCRQA ?= 40-processed-data-sandbox
+S3_BUCKET_OCRQA ?= 140-processed-data-sandbox
 PROCESS_LABEL_OCRQA ?= ocrqalexicon
 
 # OCR QA pipeline options
@@ -82,8 +82,8 @@ USE_LOCAL_BLOOM ?= false
 
 ifeq ($(USE_LOCAL_BLOOM),true)
   # Local bloom filter path (built by this config)
-  # Path includes FP_PROB and ADAPTIVE_BASE_FREQ for reproducibility
-  OCRQA_BLOOMFILTERS_OPTION ?= build.d/fp_prob_$(FP_PROB)_base_$(ADAPTIVE_BASE_FREQ)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
+  # Path includes FP_PROB and $(LANGUAGE)_ADAPTIVE_BASE_FREQ for reproducibility
+  OCRQA_BLOOMFILTERS_OPTION ?= build.d/fp_prob_$(FP_PROB)_base_$($(LANGUAGE)_ADAPTIVE_BASE_FREQ)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
 else
   # Production HuggingFace bloom filter
   OCRQA_BLOOMFILTERS_OPTION ?= hf://impresso-project/OCR-quality-assessment-unigram/ocrqa-wp_v$(VERSION)-fr.bloom
@@ -93,12 +93,11 @@ endif
 # French Threshold Details
 ###############################################################################
 #
-# French configuration (base=4500.0, exp=2.0, min=2):
+# French configuration (base=2500.0, exp=2.0, min=2):
 # Large Wikipedia (~2.5M articles) - aggressive filtering
-# - 1-char:  4500  | 2-char:  1125 | 3-char:  500  | 4-char:  281
-# - 5-char:  180   | 7-char:  91   | 10-char: 45   | 15-char: 20
-# - 20-char: 11    | 25-char: 7    | 30-char: 5    | 35-char: 4
-# - 40-char: 2 (floor)
+# - 1-char:  2500  | 2-char:  625  | 3-char:  277  | 4-char:  156
+# - 5-char:  100   | 7-char:  51   | 10-char: 25   | 15-char: 11
+# - 20-char: 6     | 30-char: 2
 #
 # This calibration ensures aggressive filtering for the large French Wikipedia
 # corpus while maintaining reasonable acceptance of legitimate rare words.

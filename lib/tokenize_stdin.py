@@ -9,7 +9,8 @@ Usage:
 """
 
 import sys
-from impresso_pipelines.ocrqa_pipeline import subtokens
+
+from impresso_pipelines.ocrqa.ocrqa_pipeline import subtokens
 
 
 def main():
@@ -22,7 +23,7 @@ def main():
         sys.exit(1)
 
     # Get subtokens
-    tokens = subtokens(text)
+    tokens = subtokens(text, version="2")
 
     # Output as list
     print(tokens)

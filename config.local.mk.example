@@ -143,3 +143,6 @@
 # exp=2.5 (steep):    Very aggressive, reaches minimum quickly
 #
 # Formula: threshold(length) = max(MIN_FREQUENCY, ADAPTIVE_BASE_FREQ / length^ADAPTIVE_EXPONENT)
+
+# German morphological analyzer for extract-de-morph / triage-de-morph
+# MORPH_ANALYZER_CMD := <command and options>

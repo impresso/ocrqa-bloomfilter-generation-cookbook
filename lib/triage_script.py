@@ -1,5 +1,5 @@
 """
-Triage Script for OCR QA Lex Generation
+Triage Script for ocrqa-bloomfilter-generation-cookbook (OCR QA Bloom filter generation)
 
 This script is designed to assist in the triage of tab-separated data files, particularly
 for OCR (Optical Character Recognition) quality assurance and lexicon generation. The script
@@ -10,7 +10,7 @@ The script supports the following functionalities:
 - Loading existing words from specified files to avoid reclassification.
 - Presenting words to the curator for classification.
 - Saving classified words into new files with a .new extension.
-- Handling input files in Gertwol format with options to ignore unknown words.
+- Handling output of a German morphological analyzer, optionally skipping words it does not know.
 
 Usage:
     python triage_script.py <input_file> [options]
@@ -26,11 +26,11 @@ Options:
     --old_spelling_file: Path to the old spelling words file (default: old_spelling_words.txt).
     --modern_spelling_file: Path to the modern spelling file (default: modern_spelling.txt).
     --max-annotation: Maximum number of words to present to the curator (default: 100).
-    --input-is-gertwol: Indicates that the input file is in Gertwol format.
-    --ignore-gertwol-unknown: Ignore words with '<unknown>' in the last column when --input-is-gertwol is set.
+    --input-is-morph-analysis: The input file is morphological analyzer output (TSV).
+    --ignore-morph-unknown: Skip words with '<unknown>' in the last column (with --input-is-morph-analysis).
 
 Example:
-    python triage_script.py data.tsv --max-annotation 50 --input-is-gertwol --ignore-gertwol-unknown
+    python triage_script.py data.tsv --max-annotation 50 --input-is-morph-analysis --ignore-morph-unknown
 """
 
 import os
@@ -102,16 +102,24 @@ def main():
         help="Maximum number of words to present to the curator (default: 100)",
     )
     parser.add_argument(
-        "--input-is-gertwol",
-        action="store_true",
-        help="Indicates that the input file is in Gertwol format",
-    )
-    parser.add_argument(
-        "--ignore-gertwol-unknown",
+        "--header",
         action="store_true",
         help=(
-            "Ignore words with '<unknown>' in the last column when --input-is-gertwol"
-            " is set"
+            "The first line of the input is a header: skip it and show the other"
+            " columns as name=value next to each word (e.g. freq, top_correction)"
+        ),
+    )
+    parser.add_argument(
+        "--input-is-morph-analysis",
+        action="store_true",
+        help="The input file is morphological analyzer output (TSV)",
+    )
+    parser.add_argument(
+        "--ignore-morph-unknown",
+        action="store_true",
+        help=(
+            "Skip words with '<unknown>' in the last column"
+            " (with --input-is-morph-analysis)"
         ),
     )
     parser.add_argument(
@@ -156,6 +164,10 @@ def main():
         args.modern_spelling_file + ".new", "a", encoding="utf-8"
     ) as modern_spelling_file_new:
 
+        column_names = []
+        if args.header:
+            column_names = infile.readline().rstrip("\n").split("\t")
+
         for line in infile:
             if annotation_count >= args.max_annotation:
                 print("Reached maximum annotation limit. Stopping...")
@@ -164,8 +176,8 @@ def main():
             if len(parts) < 1:
                 continue
             word = parts[0].lower()  # Convert word to lowercase
-            if args.input_is_gertwol:
-                if args.ignore_gertwol_unknown and parts[-1] == "<unknown>":
+            if args.input_is_morph_analysis:
+                if args.ignore_morph_unknown and parts[-1] == "<unknown>":
                     continue
             if (
                 word in existing_errors
@@ -184,7 +196,13 @@ def main():
                 end="",
                 flush=True,
             )
-            print(f"Presenting word: {word}")
+            context = ""
+            if len(parts) > 1 and not args.input_is_morph_analysis:
+                names = column_names[1:] or [str(i) for i in range(1, len(parts))]
+                context = "   " + "  ".join(
+                    f"{n}={v}" for n, v in zip(names, parts[1:])
+                )
+            print(f"Presenting word: {word}{context}")
             key = get_single_char().strip().lower()
             print(key)  # Print the key to show feedback to the user
             if key == "e":

@@ -16,3 +16,26 @@ lb/*
  mallet-v7-test/*
 *.txt.new
 *.txt.old
+
+# Local scratch outputs (extract runs, samples)
+scratch/
+
+# Local source data
+data/
+wortschatz/
+
+# Rust build artifacts
+charfreq/target/
+charfreq/Cargo.lock
+lib/charfreq
+
+# Personal tools and exploration (not part of the filter build)
+iiif_fetcher.py
+fetch_iiif.sh
+example_batch_iiif_fetch.py
+IIIF_FETCH_README.md
+scripts/
+lexicon_group_curation_*.xlsx
+
+# Locally installed filters (make install-local-*-bloom)
+local-blooms/

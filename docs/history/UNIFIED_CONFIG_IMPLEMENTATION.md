@@ -109,7 +109,7 @@ Single config file supports entire lifecycle:
 
 1. **Build**: `make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk fr-bloom`
 2. **Test**: `make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk USE_LOCAL_BLOOM=true extract-fr`
-3. **Deploy**: `make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk copy-bloom LANGUAGE=fr`
+3. **Deploy**: `make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk deploy-fr-bloom`
 4. **Production**: `make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk extract-fr triage-fr`
 
 ### 4. Language-Specific Calibration
@@ -118,10 +118,10 @@ Each config includes optimized thresholds based on Wikipedia corpus size:
 
 | Language      | Wikipedia Size | Base Freq | Exponent | Filter Level    |
 | ------------- | -------------- | --------- | -------- | --------------- |
-| English       | 6.8M articles  | 5000.0    | 2.0      | Most aggressive |
-| German        | 2.8M articles  | 3500.0    | 2.0      | Aggressive      |
-| French        | 2.5M articles  | 4500.0    | 2.0      | Aggressive      |
-| Luxembourgish | 6K articles    | 500.0     | 1.5      | Gentle          |
+| English       | 6.8M articles  | 4000.0    | 2.72     | Most aggressive |
+| German        | 2.8M articles  | 2500.0    | 2.0      | Aggressive      |
+| French        | 2.5M articles  | 2500.0    | 2.0      | Aggressive      |
+| Luxembourgish | 6K articles    | 500.0     | 2.0      | Gentle          |
 
 ## Benefits
 
@@ -171,7 +171,7 @@ make CONFIG_LOCAL_MAKE=$CFG fr-bloom
 make CONFIG_LOCAL_MAKE=$CFG USE_LOCAL_BLOOM=true extract-fr triage-fr
 
 # Deploy
-make CONFIG_LOCAL_MAKE=$CFG copy-bloom LANGUAGE=fr
+make CONFIG_LOCAL_MAKE=$CFG deploy-fr-bloom
 
 # Production
 make CONFIG_LOCAL_MAKE=$CFG extract-fr
@@ -183,7 +183,7 @@ make CONFIG_LOCAL_MAKE=$CFG extract-fr
 CFG=configs/config-ocrqa-wp_v2.0.0-de.mk
 
 make CONFIG_LOCAL_MAKE=$CFG de-bloom
-make CONFIG_LOCAL_MAKE=$CFG USE_LOCAL_BLOOM=true triage-de-gertwol
+make CONFIG_LOCAL_MAKE=$CFG USE_LOCAL_BLOOM=true triage-de-morph
 ```
 
 ### Multi-Language Batch Build

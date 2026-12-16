@@ -46,9 +46,9 @@ FREQ_THRESHOLD_MODE := adaptive
 
 # Luxembourgish-specific thresholds (small Wikipedia ~6K articles)
 # Gentle filtering due to small corpus size
-MIN_FREQUENCY := 2
-ADAPTIVE_BASE_FREQ := 500.0
-ADAPTIVE_EXPONENT := 1.5
+$(LANGUAGE)_MIN_FREQUENCY := 2
+$(LANGUAGE)_ADAPTIVE_BASE_FREQ := 500.0
+$(LANGUAGE)_ADAPTIVE_EXPONENT := 2.0
 
 # Task and Model identifiers
 TASK := ocrqa
@@ -72,7 +72,7 @@ NEWSPAPER ?= $(EMPTY)
 EXTRACT_LANGUAGE ?= lb
 
 # S3 configuration for pipeline
-S3_BUCKET_OCRQA ?= 40-processed-data-sandbox
+S3_BUCKET_OCRQA ?= 140-processed-data-sandbox
 PROCESS_LABEL_OCRQA ?= ocrqalexicon
 
 # OCR QA pipeline options
@@ -86,8 +86,8 @@ USE_LOCAL_BLOOM ?= false
 
 ifeq ($(USE_LOCAL_BLOOM),true)
   # Local bloom filter path (built by this config)
-  # Path includes FP_PROB and ADAPTIVE_BASE_FREQ for reproducibility
-  OCRQA_BLOOMFILTERS_OPTION ?= build.d/fp_prob_$(FP_PROB)_base_$(ADAPTIVE_BASE_FREQ)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
+  # Path includes FP_PROB and $(LANGUAGE)_ADAPTIVE_BASE_FREQ for reproducibility
+  OCRQA_BLOOMFILTERS_OPTION ?= build.d/fp_prob_$(FP_PROB)_base_$($(LANGUAGE)_ADAPTIVE_BASE_FREQ)/$(TASK)-$(MODEL_SHORT_NAME)_v$(VERSION)-$(LANGUAGE).bloom
 else
   # Production HuggingFace bloom filter
   OCRQA_BLOOMFILTERS_OPTION ?= hf://impresso-project/OCR-quality-assessment-unigram/ocrqa-wp_v$(VERSION)-lb.bloom
@@ -97,11 +97,11 @@ endif
 # Luxembourgish Threshold Details
 ###############################################################################
 #
-# Luxembourgish configuration (base=500.0, exp=1.5, min=2):
+# Luxembourgish configuration (base=500.0, exp=2.0, min=2):
 # Small Wikipedia (~6K articles) - gentle filtering
-# - 1-char:  500   | 2-char:  176  | 3-char:  96   | 4-char:  62
-# - 5-char:  44    | 7-char:  26   | 10-char: 15   | 15-char: 8
-# - 20-char: 5     | 25-char: 4    | 30-char: 3    | 35+char: 2 (floor)
+# - 1-char:  500   | 2-char:  125  | 3-char:  55   | 4-char:  31
+# - 5-char:  20    | 7-char:  10   | 10-char: 5    | 15-char: 2
+# - 20-char: 2     | 30-char: 2
 #
 # This calibration uses gentler filtering appropriate for the small
 # Luxembourgish Wikipedia corpus, where low-frequency items are more likely

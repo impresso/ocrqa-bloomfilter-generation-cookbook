@@ -1,41 +1,20 @@
-# Contributing to OCR QA Lexicon Generation
+# Contributing to ocrqa-bloomfilter-generation-cookbook
 
-Thank you for your interest in contributing to the OCR Quality Assessment Lexicon Generation project! This document provides comprehensive guidelines for contributing to the project.
+How to set up, change, test and submit code in this repository. What the
+project does: [README.md](README.md); building filters:
+[docs/MAKEFILE_GUIDE.md](docs/MAKEFILE_GUIDE.md); releasing:
+[RELEASE_PROCESS.md](RELEASE_PROCESS.md).
 
 ## Table of Contents
 
-- [Project Overview](#project-overview)
 - [Development Setup](#development-setup)
-- [Architecture](#architecture)
-- [Bloom Filter Creation](#bloom-filter-creation)
+- [How the Builder Works](#how-the-builder-works)
+- [Running the Builder Directly](#running-the-builder-directly)
 - [Testing](#testing)
 - [Code Quality](#code-quality)
 - [Making Changes](#making-changes)
 - [Submitting Changes](#submitting-changes)
-- [Versioning](#versioning)
 - [Troubleshooting](#troubleshooting)
-
-## Project Overview
-
-This project generates Bloom filter dictionaries for OCR (Optical Character Recognition) quality assessment. The Bloom filters are used to efficiently test whether words appear in language-specific lexicons, enabling rapid quality scoring of OCR-processed text.
-
-### Key Features
-
-- **Multi-language support**: German, French, English, Luxembourgish, and others
-- **Adaptive frequency thresholds**: Length-based power-law decay for intelligent filtering
-- **Version-aware normalization**: Supports both v1 and v2 text normalization
-- **Language-specific handling**: Special support for Luxembourgish apostrophes
-- **OCR artifact detection**: v2 normalization isolates artifacts as separate tokens
-- **Comprehensive metadata**: Automatic JSON metadata file generation
-
-### Dependencies
-
-The project integrates with:
-
-- **impresso-pipelines**: Uses normalization functions from the `ocrqa` module
-- **impresso-cookbook**: Common utilities for S3, logging, and configuration
-- **pybloomfilter**: Bloom filter implementation
-- **smart_open**: Cloud storage support
 
 ## Development Setup
 
@@ -51,14 +30,16 @@ The project integrates with:
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/impresso/ocr-qa-lex-generation.git
-   cd ocr-qa-lex-generation
+   git clone https://github.com/impresso/ocrqa-bloomfilter-generation-cookbook.git
+   cd ocrqa-bloomfilter-generation-cookbook
    ```
 
-2. **Install dependencies:**
+2. **Install the locked dependencies** (do not run `pipenv lock`; it
+   re-resolves all versions):
 
    ```bash
-   pipenv install --dev
+   git submodule update --init
+   PIPENV_VENV_IN_PROJECT=enabled pipenv sync --dev
    ```
 
 3. **Activate the virtual environment:**
@@ -74,179 +55,44 @@ The project integrates with:
 
 ### Directory Structure
 
-```
-ocr-qa-lex-generation/
-├── lib/                              # Core library code
-│   ├── ocrqa_create_bloom_filter.py # Main bloom filter creation script
-│   └── ocrqa_normalization.py       # Legacy normalization (deprecated)
-├── lex/                              # Lexicon files by language
-│   ├── de/                          # German lexicons
-│   ├── fr/                          # French lexicons
-│   ├── en/                          # English lexicons
-│   └── lb/                          # Luxembourgish lexicons
-├── tests/                           # Test suite
-│   ├── test_bloom_filter_creation.py
-│   └── README.md
-├── configs/                         # Configuration files
-│   ├── config-ocrqa-wp_v2.0.0-all.mk    # v2.0.0 configuration
-│   ├── config-ocrqa-wp_v1.0.6-all.mk    # v1.0.6 configuration
-│   └── README.md
-├── cookbook/                        # Shared utilities (git submodule)
-├── OCR-quality-assessment-unigram/  # HuggingFace model repository
-├── Makefile                         # Build automation
-├── Pipfile                          # Python dependencies
-└── pytest.ini                       # Test configuration
-```
+| Path                              | Content                                         |
+| --------------------------------- | ----------------------------------------------- |
+| `lib/`                            | Scripts; `ocrqa_create_bloom_filter.py` builds the filters |
+| `lex/{de,fr,en,lb}/`              | Lexicon files                                   |
+| `configs/`                        | Config files per version (see [configs/README.md](configs/README.md)) |
+| `tests/`                          | pytest suite (see [tests/README.md](tests/README.md)) |
+| `cookbook/`                       | Shared make recipes (submodule)                 |
+| `OCR-quality-assessment-unigram/` | HuggingFace repository of published filters (submodule) |
+| `build.d/`                        | Build output (not tracked)                      |
 
-## Architecture
+## How the Builder Works
 
-### Bloom Filter Creation Pipeline
+`lib/ocrqa_create_bloom_filter.py` reads three kinds of input:
 
-The bloom filter creation process follows these steps:
+| Files                          | Format                              | Effect                                          |
+| ------------------------------ | ----------------------------------- | ----------------------------------------------- |
+| `*.freq.tsv` / `*.freq.tsv.bz2` | `<count>\t<word>[\t<tokenized>]`   | Word added if its count reaches the threshold for its length |
+| `*.rw.txt`                     | one entry per line, `##` = comment  | Always added                                    |
+| `*.nw.txt`                     | one entry per line, `##` = comment  | Never added; read first                         |
 
-```
-Input Files → File Sorting → Processing → Frequency Filtering →
-Normalization → Token Extraction → Bloom Filter Creation →
-Metadata Generation → Output Files
-```
+Normalization and tokenization come from `impresso-pipelines`
+(`impresso_pipelines.ocrqa.ocrqa_pipeline.subtokens`), so filters and the OCR
+QA pipeline treat text the same way. Normalization `1` turns all punctuation
+into spaces (filters 1.0.x); `2` lowercases, keeps OCR artifacts and
+punctuation as separate tokens and keeps word-internal apostrophes (filters
+2.0.x). The normalization version is independent of the filter version.
 
-#### 1. Input File Types
+Thresholds: [docs/ADAPTIVE_FREQUENCY_THRESHOLD.md](docs/ADAPTIVE_FREQUENCY_THRESHOLD.md).
 
-**Frequency Files (`.freq.tsv`):**
+## Running the Builder Directly
 
-```
-1000    hello
-500     world
-200     test
-```
-
-- Tab-separated: `<count>\t<word>`
-- Processed with adaptive frequency thresholds
-
-**Real-Word Files (`.rw.txt`):**
-
-```
-## Comment line
-important
-critical
-essential
-```
-
-- One word per line
-- Lines starting with `##` are comments
-
-**Non-Word Files (`.nw.txt`):**
-
-```
-## OCR errors to exclude
-iii    # OCR error for 'm'
-rn     # OCR error for 'm'
-```
-
-- Words to exclude from bloom filter
-- Processed before other files
-
-#### 2. Processing Order
-
-Files are sorted to ensure non-word files are processed first:
-
-```python
-sorted_files = sorted(
-    input_files,
-    key=lambda f: 0 if f.endswith(".nw.txt") else 1
-)
-```
-
-#### 3. Normalization Versions
-
-**v1 Normalization (1.0.5):**
-
-- All punctuation and special characters → spaces
-- Example: `"hello~world"` → `['hello', 'world']`
-- No language-specific handling
-
-**v2 Normalization (2.0.0):**
-
-- OCR artifacts isolated as separate tokens
-- Example: `"hello~world"` → `['hello', '~', 'world']`
-- Luxembourgish apostrophe preservation: `"ge'nt"` → `["ge'nt"]` (with `language="lb"`)
-
-#### 4. Frequency Thresholds
-
-**Adaptive Mode (Recommended):**
-
-```python
-threshold = max(min_frequency, adaptive_base_freq / word_length**adaptive_exponent)
-```
-
-Example with `base_freq=2500`, `exponent=2.0`, `min_freq=2`:
-| Length | Threshold | Rationale |
-|--------|-----------|-----------|
-| 1 | 2500 | Very aggressive (short words need high freq) |
-| 2 | 625 | Aggressive |
-| 3 | 277 | Moderate |
-| 5 | 100 | Gentle |
-| 10 | 25 | Very gentle |
-| 20+ | 2 | Floor (reaches min_frequency) |
-
-**Legacy Mode:**
-
-```python
-threshold = single_char_min_frequency if word_length == 1 else min_frequency
-```
-
-#### 5. Language-Specific Calibration
-
-| Language      | Corpus Size    | Base Freq | Exponent | Strategy        |
-| ------------- | -------------- | --------- | -------- | --------------- |
-| English       | ~6.8M articles | 3000      | 2.0      | Most aggressive |
-| German        | ~2.8M articles | 2500      | 2.0      | Aggressive      |
-| French        | ~2.5M articles | 2500      | 2.0      | Aggressive      |
-| Luxembourgish | ~6K articles   | 100       | 1.5      | Gentle          |
-
-### Integration with impresso-pipelines
-
-The project depends on `impresso-pipelines` for normalization functions:
-
-```python
-from impresso_pipelines.ocrqa.ocrqa_pipeline import subtokens, normalize_text
-```
-
-**Key Functions Used:**
-
-- `subtokens(text, version, language)`: Tokenize text with version-specific normalization
-- `normalize_text(text, version, language)`: Normalize text without tokenization
-
-**Why This Design?**
-
-- **Single source of truth**: Normalization logic maintained in one place
-- **Consistency**: Same normalization for filter creation and OCR QA pipeline
-- **Version support**: Can create both v1 and v2 filters
-- **Maintainability**: Bug fixes in one location
-
-## Bloom Filter Creation
-
-### Using Configuration Files
-
-Configuration files provide pre-configured settings for different versions:
-
-```bash
-# Build with v2 normalization for German
-make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk de-bloom
-
-# Build all languages with v2.0.0
-make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk all-blooms
-
-# Build with v1.0.6 (legacy)
-make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v1.0.6-all.mk de-bloom
-```
-
-### Manual Build
+Normally `make` runs the builder (see [docs/MAKEFILE_GUIDE.md](docs/MAKEFILE_GUIDE.md)).
+To run it directly:
 
 ```bash
 # Build German bloom filter with custom parameters
 python3 lib/ocrqa_create_bloom_filter.py \
-    --version 2.0.0 \
+    --version 2 \
     --language de \
     -p 0.00001 \
     --frequency-threshold-mode adaptive \
@@ -266,7 +112,7 @@ python3 lib/ocrqa_create_bloom_filter.py \
 
 | Parameter                     | Description                                  | Default  |
 | ----------------------------- | -------------------------------------------- | -------- |
-| `--version`                   | Normalization version (1.0.5 or 2.0.0)       | 2.0.0    |
+| `--version`                   | Normalization version (1 or 2)               | 2        |
 | `--language`                  | Language code (e.g., 'lb' for Luxembourgish) | None     |
 | `-p, --probability`           | False positive probability                   | 0.001    |
 | `--frequency-threshold-mode`  | 'adaptive' or 'legacy'                       | adaptive |
@@ -277,6 +123,9 @@ python3 lib/ocrqa_create_bloom_filter.py \
 | `--diagnose-bloom`            | Test bloom filter after creation             | False    |
 | `--log-lexicon FILE`          | Write all accepted words to file             | None     |
 | `--git-version VERSION`       | Git version for metadata                     | None     |
+| `--log-file FILE`             | Write log to file                            | None     |
+| `--log-level LEVEL`           | DEBUG, INFO, WARNING or ERROR                | INFO     |
+| `--config FILE`               | JSON configuration file                      | None     |
 
 ### Output Files
 
@@ -287,39 +136,8 @@ For output path `output.bloom`, the following files are created:
 3. **`output.bloom.log`** - Processing log
 4. **`output.bloom.lexicon.txt`** - All accepted words (if `--log-lexicon` specified)
 
-### Metadata File Example
-
-```json
-{
-  "bloom_filter": {
-    "path": "/path/to/output.bloom",
-    "fp_probability": 0.00001,
-    "word_count": 1234567
-  },
-  "normalization": {
-    "version": "2.0.0",
-    "language": "lb"
-  },
-  "frequency_threshold": {
-    "mode": "adaptive",
-    "min_frequency": 2,
-    "adaptive_base_freq": 100.0,
-    "adaptive_exponent": 1.5
-  },
-  "input_files": [
-    "lex/lb/lbwiki.unigram.freq.tsv.bz2",
-    "lex/lb/modern_spelling.rw.txt"
-  ],
-  "statistics": {
-    "freq_words_read": 500000,
-    "words_accepted": 450000,
-    "subwords_accepted": 450000,
-    "low_freq_excluded": 50000
-  },
-  "git_version": "v2.0.0-abc123",
-  "created_at": "2025-11-03T16:45:13Z"
-}
-```
+The `.bloom.json` file records the parameters and statistics of the build;
+see any `build.d/*/*.bloom.json` for an example.
 
 ## Testing
 
@@ -390,7 +208,7 @@ def test_new_feature(self, temp_dir, sample_freq_file):
     processor = BloomFilterProcessor(
         input_files=[sample_freq_file],
         bloom_path=bloom_path,
-        version="2.0.0",
+        version="2",
         # ... new parameters
     )
     processor.run()
@@ -436,7 +254,7 @@ def process_file(
 
     Args:
         path: Path to the input file
-        version: Normalization version (e.g., "2.0.0")
+        version: Normalization version ("1" or "2")
         language: Optional language code for special handling
 
     Raises:
@@ -522,13 +340,13 @@ To add support for a new language:
    XX_MIN_FREQUENCY ?= 2
    XX_ADAPTIVE_BASE_FREQ ?= 2500.0  # Adjust based on corpus size
    XX_ADAPTIVE_EXPONENT ?= 2.0
-     $(call log.info, XX_LEX_FILES)
+   XX_LANGUAGE_CODE := XX            # passes --language XX to the builder
    ```
 
 4. **Update configuration file:**
 
    ```makefile
-   # In configs/config-ocrqawp_v2-0-0.mk
+   # In configs/config-ocrqa-wp_v2.0.0-all.mk
    LANGUAGE_LIST := de fr en lb XX
 
    # Add language-specific overrides
@@ -539,7 +357,7 @@ To add support for a new language:
 
 5. **Build and test:**
    ```bash
-   make CONFIG_LOCAL_MAKE=configs/config-ocrqawp_v2-0-0.mk XX-bloom
+   make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-all.mk XX-bloom
    ```
 
 ### Adding Language-Specific Normalization
@@ -551,18 +369,15 @@ If your language needs special handling (like Luxembourgish apostrophes):
    - Add language-specific logic to `normalize_text()` function
    - Add tests for the new behavior
 
-2. **Update configuration:**
-
-   ```makefile
-   XX_LANGUAGE_CODE := XX  # Enables language-specific handling
-   ```
+2. **Pin the new `impresso-pipelines` tag** in the `Pipfile` and set
+   `XX_LANGUAGE_CODE := XX` in the Makefile.
 
 3. **Test thoroughly:**
    ```bash
    # Test with language parameter
    pipenv run python -c "
    from impresso_pipelines.ocrqa.ocrqa_pipeline import subtokens
-   print(subtokens('test-word', version='2.0.0', language='XX'))
+   print(subtokens('test-word', version='2', language='XX'))
    "
    ```
 
@@ -630,29 +445,6 @@ feat: Add support for Italian language lexicon
 Closes #123
 ```
 
-## Versioning
-
-### Version Numbering
-
-The project uses semantic versioning: `MAJOR.MINOR.PATCH`
-
-- **MAJOR**: Breaking changes (e.g., 1.x.x → 2.0.0)
-- **MINOR**: New features, backward compatible (e.g., 2.0.0 → 2.1.0)
-- **PATCH**: Bug fixes (e.g., 2.1.0 → 2.1.1)
-
-### Normalization Versions
-
-Normalization versions are separate from project versions:
-
-- **v1.x.x**: Legacy normalization (all punctuation → spaces)
-- **v2.x.x**: Modern normalization (OCR artifacts isolated)
-
-When creating bloom filters, specify the normalization version:
-
-```bash
---version 2.0.0  # Use v2 normalization
-```
-
 ## Troubleshooting
 
 ### Common Issues
@@ -675,53 +467,30 @@ pipenv install --dev
 
 ```bash
 # Solution: Verify version parameter
-python3 lib/ocrqa_create_bloom_filter.py --version 2.0.0 ...
+python3 lib/ocrqa_create_bloom_filter.py --version 2 ...
 ```
 
-**Issue: Luxembourgish apostrophes not preserved**
+**Issue: Apostrophe words (e.g. `ge'nt`) are split**
 
 ```bash
-# Solution: Specify language parameter
-python3 lib/ocrqa_create_bloom_filter.py --version 2.0.0 --language lb ...
+# Solution: Use normalization v2, which keeps word-internal apostrophes
+python3 lib/ocrqa_create_bloom_filter.py --version 2 --language lb ...
 ```
 
 **Issue: impresso-pipelines dependency not found**
 
 ```bash
-# Solution: Check Pipfile has correct branch reference
-impresso-pipelines = {git = "https://github.com/impresso/impresso-pipelines.git", ref = "ocrqa-v2", extras = ["ocrqa"]}
+# Solution: Check the pinned tag in the Pipfile
+impresso-pipelines = {git = "https://github.com/impresso/impresso-pipelines.git", ref = "v0.6.0.0", extras = ["ocrqa"]}
 
-# Then reinstall
-pipenv install
+# Then install exactly the locked versions (do not run `pipenv lock`)
+pipenv sync --dev
 ```
 
 ### Getting Help
 
-- **Issues**: Open a GitHub issue with details
-- **Questions**: Use GitHub Discussions
-- **Documentation**: Check README.md and config READMEs
-- **Tests**: Look at test examples in `tests/test_bloom_filter_creation.py`
-
-## Resources
-
-### Related Documentation
-
-- [Main README](README.md) - Project overview and usage
-- [Configs README](configs/README.md) - Configuration file details
-- [Tests README](tests/README.md) - Test suite documentation
-- [impresso-pipelines](https://github.com/impresso/impresso-pipelines) - Normalization functions
-
-### Key Files
-
-- `lib/ocrqa_create_bloom_filter.py` - Main bloom filter creation script
-- `Makefile` - Build automation and targets
-- `configs/config-ocrqa-wp_v2.0.0-all.mk` - v2.0.0 configuration
-- `tests/test_bloom_filter_creation.py` - Comprehensive test suite
+Open a GitHub issue. Test examples: `tests/test_bloom_filter_creation.py`.
 
 ## License
 
 This project is part of the Impresso project and follows the same licensing terms.
-
----
-
-Thank you for contributing to OCR QA Lexicon Generation! Your contributions help improve OCR quality assessment for historical newspaper collections.

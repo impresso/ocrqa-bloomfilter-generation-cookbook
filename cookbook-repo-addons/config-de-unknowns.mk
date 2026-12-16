@@ -1,11 +1,11 @@
 # configuration file for running the impresso-ocr-qa-unigram pipeline in
 # --verbose-output mode for collecting unknowns for German
-# CONFIG_LOCAL_MAKE=cookbook-repo-addons/config-de-unknowns.mk make triage-de-gertwol
+# CONFIG_LOCAL_MAKE=cookbook-repo-addons/config-de-unknowns.mk make triage-de-morph
 
 NEWSPAPER ?= FedGazDe
 LANGUAGE ?= de
 EXTRACT_LANGUAGE ?= de
-S3_BUCKET_OCRQA ?= 40-processed-data-sandbox
+S3_BUCKET_OCRQA ?= 140-processed-data-sandbox
 PROCESS_LABEL_OCRQA ?= ocrqalexicon
 OCRQA_LANGUAGES_OPTION ?= de
 # Use HuggingFace bloom filter (production) or local path for testing:

@@ -20,7 +20,7 @@ VERSION := 2.0.0
 NORMALIZATION_VERSION := 2
 
 # Languages to build (can be overridden on command line)
-LANGUAGE_LIST := de fr en lb
+LANGUAGE_LIST := de fr en lb nl
 
 # False Positive Probability
 # Lower = larger file but more accurate
@@ -49,33 +49,41 @@ SINGLE_CHAR_MIN_FREQUENCY := 500
 # - English: Largest corpus (~6.8M articles) - most aggressive filtering
 # - German: Large corpus (~2.8M articles) - aggressive filtering
 # - French: Large corpus (~2.5M articles) - aggressive filtering  
+# - Dutch: Large corpus (~2.2M articles) - aggressive filtering
 # - Luxembourgish: Small corpus (~6K articles) - gentle filtering
 ###############################################################################
 
 # English configuration (largest Wikipedia)
 # Most aggressive filtering due to very large corpus size
 en_MIN_FREQUENCY := 2
-en_ADAPTIVE_BASE_FREQ := 5000.0
-en_ADAPTIVE_EXPONENT := 2.0
+en_ADAPTIVE_BASE_FREQ := 4000.0
+en_ADAPTIVE_EXPONENT := 2.72
 
 # French configuration (large Wikipedia)
 # Aggressive filtering for large corpus
 fr_MIN_FREQUENCY := 2
-fr_ADAPTIVE_BASE_FREQ := 4500.0
+fr_ADAPTIVE_BASE_FREQ := 2500.0
 fr_ADAPTIVE_EXPONENT := 2.0
 
 # German configuration (large Wikipedia)
 # Aggressive filtering for large corpus
 de_MIN_FREQUENCY := 2
-de_ADAPTIVE_BASE_FREQ := 3500.0
+de_ADAPTIVE_BASE_FREQ := 2500.0
 de_ADAPTIVE_EXPONENT := 2.0
 # Luxembourgish configuration (small Wikipedia)
 # Gentle filtering due to small corpus size
 # Uses v2 normalization with apostrophe handling (lb_LANGUAGE_CODE := lb)
 lb_MIN_FREQUENCY := 2
 lb_ADAPTIVE_BASE_FREQ := 500.0
-lb_ADAPTIVE_EXPONENT := 1.5
+lb_ADAPTIVE_EXPONENT := 2.0
 lb_LANGUAGE_CODE := lb
+
+# Dutch configuration (large Wikipedia)
+# Aggressive filtering for large corpus
+nl_MIN_FREQUENCY := 2
+nl_ADAPTIVE_BASE_FREQ := 2500.0
+nl_ADAPTIVE_EXPONENT := 2.0
+nl_LANGUAGE_CODE := nl
 
 ###############################################################################
 # Build and Deployment Settings
@@ -98,11 +106,11 @@ LOGGING_LEVEL := INFO
 # Notes on Language-Specific Threshold Configuration
 ###############################################################################
 #
-# English (base=3000, exp=2.0, min=2):
+# English (base=4000, exp=2.72, min=2):
 # Largest Wikipedia (~6.8M articles) - most aggressive filtering
-# - 1-char:  3000  | 2-char:  750  | 3-char:  333  | 4-char:  187
-# - 5-char:  120   | 7-char:  61   | 10-char: 30   | 15-char: 13
-# - 20-char: 7     | 30-char: 3    | 35+char: 2 (floor)
+# - 1-char:  4000  | 2-char:  607  | 3-char:  201  | 4-char:  92
+# - 5-char:  50    | 7-char:  20   | 10-char: 7    | 15-char: 2
+# - 20-char: 2
 #
 # German (base=2500, exp=2.0, min=2):
 # Large Wikipedia (~2.8M articles) - aggressive filtering
@@ -116,10 +124,17 @@ LOGGING_LEVEL := INFO
 # - 5-char:  100   | 7-char:  51   | 10-char: 25   | 15-char: 11
 # - 20-char: 6     | 30-char: 2 (floor)
 #
-# Luxembourgish (base=100, exp=1.5, min=2):
+# Luxembourgish (base=500, exp=2.0, min=2):
 # Small Wikipedia (~6K articles) - gentle filtering
-# - 1-char:  100   | 2-char:  35   | 3-char:  19   | 4-char:  12
-# - 5-char:  8     | 7-char:  5    | 10-char: 3    | 15+char: 2 (floor)
+# - 1-char:  500   | 2-char:  125  | 3-char:  55   | 4-char:  31
+# - 5-char:  20    | 7-char:  10   | 10-char: 5    | 15-char: 2
+# - 20-char: 2
+#
+# Dutch (base=2500, exp=2.0, min=2):
+# Large Wikipedia (~2.2M articles) - aggressive filtering
+# - 1-char:  2500  | 2-char:  625  | 3-char:  277  | 4-char:  156
+# - 5-char:  100   | 7-char:  51   | 10-char: 25   | 15-char: 11
+# - 20-char: 6     | 30-char: 2 (floor)
 #
 # This calibration ensures that:
 # - Large corpora filter aggressively (low-freq items likely errors)

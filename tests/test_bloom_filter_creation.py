@@ -260,10 +260,10 @@ class TestBloomFilterProcessor:
         )
         processor.run()
 
-        # Without language="lb", apostrophe is treated as punctuation
-        assert "ge" in processor.words_set
-        assert "nt" in processor.words_set
-        assert "ge'nt" not in processor.words_set
+        # v2 keeps word-internal apostrophes for all languages
+        assert "ge'nt" in processor.words_set
+        assert "ge" not in processor.words_set
+        assert "nt" not in processor.words_set
 
     def test_metadata_file_content(self, temp_dir, sample_freq_file):
         """Test that metadata file contains correct information."""
