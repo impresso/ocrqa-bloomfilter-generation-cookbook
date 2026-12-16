@@ -8,7 +8,7 @@ This shows concrete examples of the threshold function with different parameters
 import argparse
 
 
-def show_thresholds(base_freq, exponent, min_freq, max_length=10):
+def show_thresholds(base_freq, exponent, min_freq, max_length=20):
     """Display threshold table for given parameters."""
     print(f"# Parameters: base={base_freq}, exp={exponent}, min={min_freq}")
     print(f"# Formula: max({min_freq}, {base_freq} / length^{exponent})")
@@ -69,7 +69,7 @@ Examples:
         "--max-length",
         type=int,
         default=20,
-        help="Maximum word length to display (default: 10)",
+        help="Maximum word length to display (default: %(default)s)",
     )
 
     args = parser.parse_args()

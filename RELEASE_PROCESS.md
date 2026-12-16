@@ -144,11 +144,15 @@ entry.
 
    ```bash
    make CONFIG_LOCAL_MAKE=$CFG deploy-de-bloom
-   # or: make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.1-all.mk deploy-all-blooms
+   # or, for each language of the release:
+   for l in de en fr nl; do
+     make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.1-$l.mk deploy-$l-bloom
+   done
    ```
 
    This copies `.bloom`, `.bloom.log` and `.bloom.json` into
-   `OCR-quality-assessment-unigram/`, then commits and pushes them.
+   `OCR-quality-assessment-unigram/`, then commits and pushes them. It stops
+   with an error if a file of that name is already published.
 4. Commit the updated submodule pointer in this repository.
 5. Tag and push:
 

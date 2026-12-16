@@ -117,7 +117,7 @@ With `make`, set the per-language variables (`de_ADAPTIVE_BASE_FREQ` etc.); see
 
 | Observation                                              | Change                                    |
 | -------------------------------------------------------- | ----------------------------------------- |
-| Too many short OCR errors are accepted as known words    | Increase `base_freq` or `exponent`        |
+| Too many short OCR errors are accepted as known words    | Increase `base_freq` or decrease `exponent` |
 | Rare but valid short words are reported as unknown       | Decrease `base_freq`, or add them to `*.rw.txt` |
 | Rare valid long words (compounds) are reported as unknown | Keep `min_freq` low; add them to `*.rw.txt` |
 | Small frequency source (small Wikipedia)                 | Lower `base_freq` (lb: 500)               |

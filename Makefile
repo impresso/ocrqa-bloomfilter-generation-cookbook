@@ -177,6 +177,13 @@ define deploy_bloom_template
 .PHONY: deploy-$(1)-bloom
 deploy-$(1)-bloom: $(call bloom_path,$(1))
 	@echo "Deploying $(1) bloom filter..."
+	@# Published filters are immutable (RELEASE_PROCESS.md): refuse to replace one.
+	git -C $(HF_MODEL_DIR) pull --ff-only -q
+	@if git -C $(HF_MODEL_DIR) cat-file -e HEAD:$$(notdir $$<) 2>/dev/null; then \
+		echo "ERROR: $$(notdir $$<) is already published in $(HF_MODEL_DIR)." >&2; \
+		echo "       Published filters must not change; build a new VERSION instead." >&2; \
+		exit 1; \
+	fi
 	cp -a $$< $$<.log $$<.json $(HF_MODEL_DIR)/
 	cd $(HF_MODEL_DIR) && \
 		git add . && \

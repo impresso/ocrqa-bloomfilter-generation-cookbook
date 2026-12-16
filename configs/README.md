@@ -4,15 +4,19 @@ Each file records the parameters of one filter build, so builds can be
 repeated. Use one with `CONFIG_LOCAL_MAKE`:
 
 ```bash
-CFG=configs/config-ocrqa-wp_v2.0.0-fr.mk
+CFG=configs/config-ocrqa-wp_v2.0.1-fr.mk
 make CONFIG_LOCAL_MAKE=$CFG fr-bloom                         # build
-make CONFIG_LOCAL_MAKE=$CFG deploy-fr-bloom                  # publish to HuggingFace
+make CONFIG_LOCAL_MAKE=$CFG deploy-fr-bloom                  # publish (new versions only)
 ```
 
 ## Files
 
 | File                            | Content                                                    |
 | ------------------------------- | ---------------------------------------------------------- |
+| `config-ocrqa-wp_v2.0.1-de.mk`  | German: build settings                                     |
+| `config-ocrqa-wp_v2.0.1-fr.mk`  | French: same                                               |
+| `config-ocrqa-wp_v2.0.1-en.mk`  | English: same                                              |
+| `config-ocrqa-wp_v2.0.1-nl.mk`  | Dutch: same                                                |
 | `config-ocrqa-wp_v2.0.0-de.mk`  | German: build settings and OCR QA pipeline settings        |
 | `config-ocrqa-wp_v2.0.0-fr.mk`  | French: same                                               |
 | `config-ocrqa-wp_v2.0.0-en.mk`  | English: same (not published)                              |
