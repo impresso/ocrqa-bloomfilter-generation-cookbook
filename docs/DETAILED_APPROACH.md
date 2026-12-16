@@ -513,7 +513,7 @@ The threshold parameters and curated lists move the system along this trade-off.
 More aggressive filtering:
 
 - higher base frequency;
-- steeper exponent;
+- flatter (smaller) exponent;
 - stricter non-word lists;
 - fewer manual real-word inclusions.
 
@@ -526,7 +526,7 @@ Effects:
 More permissive filtering:
 
 - lower base frequency;
-- gentler exponent;
+- steeper (larger) exponent;
 - more real-word inclusions.
 
 Effects:

@@ -80,8 +80,10 @@ make de_ADAPTIVE_BASE_FREQ=1500 de_ADAPTIVE_EXPONENT=1.8 de-bloom
 make FREQ_THRESHOLD_MODE=legacy de-bloom
 ```
 
-Larger base frequency or exponent: fewer rare words in the filter, so more
-OCR errors are detected but more rare real words are reported as unknown.
+Larger base frequency or smaller exponent: fewer rare words in the filter, so
+more OCR errors are detected but more rare real words are reported as unknown.
+A larger exponent lowers the threshold for every word longer than one
+character and so admits more rare words.
 
 ## Output
 

@@ -44,7 +44,13 @@ Languages: de, en, fr, nl
 
 ## 2.0.0 — 2025-12-06
 
-Languages: de, fr, lb
+Languages: de, fr, lb; nl added on 2026-12-15
+
+- Dutch (`nl`) was published as `ocrqa-wp_v2.0.0-nl.bloom` on 2026-12-15
+  (base 2500.0 / exponent 2.0, 257,699 entries), a year after the other 2.0.0
+  files. Under the version scheme in [RELEASE_PROCESS.md](RELEASE_PROCESS.md)
+  a new language is a minor bump; this predates that rule and is kept as an
+  exception. 2.0.1 publishes nl again with the other languages.
 
 - Normalization v2: OCR artifacts are isolated as separate tokens (see
   [docs/history/NORMALIZATION_MIGRATION.md](docs/history/NORMALIZATION_MIGRATION.md)).

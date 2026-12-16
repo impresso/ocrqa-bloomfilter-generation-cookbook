@@ -12,21 +12,22 @@ data in a simple keyboard terminal interface.
 The easiest way to work with this project is using the unified language-specific configuration files:
 
 ```bash
-# Complete French workflow (build → test → production)
-CFG=configs/config-ocrqa-wp_v2.0.0-fr.mk
+# French workflow with the config of the latest release (build → test)
+CFG=configs/config-ocrqa-wp_v2.0.1-fr.mk
 
 # 1. Build bloom filter
 make CONFIG_LOCAL_MAKE=$CFG fr-bloom
 
 # 2. Test the local filter on a text sample
 python lib/check_words_bloom.py --mode text sample.txt \
-    build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.0-fr.bloom --pretty
-
-# 3. Deploy to HuggingFace Bloom filter repository
-make CONFIG_LOCAL_MAKE=$CFG deploy-fr-bloom
+    build.d/fp_prob_0.00005_base_2500.0/ocrqa-wp_v2.0.1-fr.bloom --pretty
 ```
 
-Configs exist per language (`config-ocrqa-wp_v2.0.0-{de,fr,en,lb,nl}.mk`) and for
+Published filters are never replaced: `deploy-<lang>-bloom` refuses a file name
+that already exists in the HuggingFace repository. To publish, create configs
+for a new version first (see [RELEASE_PROCESS.md](RELEASE_PROCESS.md)).
+
+Configs exist per language (`config-ocrqa-wp_v{VERSION}-{lang}.mk`) and for
 batch builds (`-all.mk`); see [configs/README.md](configs/README.md). Targets
 and variables (including `wiki-unigram-{lang}` to generate Wikipedia frequency
 dumps): [docs/MAKEFILE_GUIDE.md](docs/MAKEFILE_GUIDE.md).
