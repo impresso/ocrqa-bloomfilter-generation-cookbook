@@ -12,7 +12,6 @@ $(call log.info, LOGGING_LEVEL)
 
 include cookbook/make_settings.mk
 include cookbook/setup.mk
-include cookbook/setup_python.mk
 
 ###############################################################################
 # BLOOM FILTER CONFIGURATION
