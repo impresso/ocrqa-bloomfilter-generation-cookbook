@@ -20,8 +20,8 @@ project does: [README.md](README.md); building filters:
 
 ### Prerequisites
 
-- Python 3.11 or 3.12
-- pipenv for dependency management
+- Python 3.12
+- [uv](https://docs.astral.sh/uv/) for dependency management
 - Git for version control
 - Access to lexicon files (Wikipedia dumps, curated word lists)
 
@@ -34,18 +34,18 @@ project does: [README.md](README.md); building filters:
    cd ocrqa-bloomfilter-generation-cookbook
    ```
 
-2. **Install the locked dependencies** (do not run `pipenv lock`; it
-   re-resolves all versions):
+2. **Install the locked dependencies** (`uv sync` installs exactly what `uv.lock` pins;
+   do not run `uv lock --upgrade` without a reason):
 
    ```bash
    git submodule update --init
-   PIPENV_VENV_IN_PROJECT=enabled pipenv sync --dev
+   uv sync --dev
    ```
 
 3. **Activate the virtual environment:**
 
    ```bash
-   pipenv shell
+   source .venv/bin/activate   # or prefix commands with `uv run`
    ```
 
 4. **Verify installation:**
@@ -151,10 +151,10 @@ make test
 make test-cov
 
 # Run specific test class
-pipenv run pytest tests/test_bloom_filter_creation.py::TestBloomFilterProcessor -v
+uv run pytest tests/test_bloom_filter_creation.py::TestBloomFilterProcessor -v
 
 # Run specific test
-pipenv run pytest tests/test_bloom_filter_creation.py::TestBloomFilterProcessor::test_v2_normalization -v
+uv run pytest tests/test_bloom_filter_creation.py::TestBloomFilterProcessor::test_v2_normalization -v
 ```
 
 ### Test Coverage
@@ -369,13 +369,13 @@ If your language needs special handling (like Luxembourgish apostrophes):
    - Add language-specific logic to `normalize_text()` function
    - Add tests for the new behavior
 
-2. **Pin the new `impresso-pipelines` tag** in the `Pipfile` and set
+2. **Pin the new `impresso-pipelines` tag** in `pyproject.toml` and set
    `XX_LANGUAGE_CODE := XX` in the Makefile.
 
 3. **Test thoroughly:**
    ```bash
    # Test with language parameter
-   pipenv run python -c "
+   uv run python -c "
    from impresso_pipelines.ocrqa.ocrqa_pipeline import subtokens
    print(subtokens('test-word', version='2', language='XX'))
    "
@@ -453,7 +453,7 @@ Closes #123
 
 ```bash
 # Solution: Ensure dev dependencies are installed
-pipenv install --dev
+uv sync --dev
 ```
 
 **Issue: Bloom filter creation fails with memory error**
@@ -480,11 +480,11 @@ python3 lib/ocrqa_create_bloom_filter.py --version 2 --language lb ...
 **Issue: impresso-pipelines dependency not found**
 
 ```bash
-# Solution: Check the pinned tag in the Pipfile
-impresso-pipelines = {git = "https://github.com/impresso/impresso-pipelines.git", ref = "v0.6.0.0", extras = ["ocrqa"]}
+# Solution: Check the pinned tag in pyproject.toml ([tool.uv.sources])
+impresso-pipelines = { git = "https://github.com/impresso/impresso-pipelines.git", tag = "v0.6.0.0" }
 
-# Then install exactly the locked versions (do not run `pipenv lock`)
-pipenv sync --dev
+# Then install exactly the locked versions 
+uv sync --dev
 ```
 
 ### Getting Help

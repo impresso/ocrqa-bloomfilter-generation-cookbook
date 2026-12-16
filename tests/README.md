@@ -73,19 +73,19 @@ make test-cov
 ### Run Specific Test Class
 
 ```bash
-pipenv run pytest tests/test_bloom_filter_creation.py::TestBloomFilterProcessor -v
+uv run pytest tests/test_bloom_filter_creation.py::TestBloomFilterProcessor -v
 ```
 
 ### Run Specific Test
 
 ```bash
-pipenv run pytest tests/test_bloom_filter_creation.py::TestBloomFilterProcessor::test_v2_normalization -v
+uv run pytest tests/test_bloom_filter_creation.py::TestBloomFilterProcessor::test_v2_normalization -v
 ```
 
 ### Run with Verbose Output
 
 ```bash
-pipenv run pytest tests/ -v --tb=short
+uv run pytest tests/ -v --tb=short
 ```
 
 ## Test Organization
@@ -215,25 +215,25 @@ All test data is automatically cleaned up after tests complete.
 ### View full traceback
 
 ```bash
-pipenv run pytest tests/ -v --tb=long
+uv run pytest tests/ -v --tb=long
 ```
 
 ### Stop at first failure
 
 ```bash
-pipenv run pytest tests/ -x
+uv run pytest tests/ -x
 ```
 
 ### Run only failed tests from last run
 
 ```bash
-pipenv run pytest tests/ --lf
+uv run pytest tests/ --lf
 ```
 
 ### Print output during test
 
 ```bash
-pipenv run pytest tests/ -v -s
+uv run pytest tests/ -v -s
 ```
 
 ## Performance
@@ -246,7 +246,7 @@ Tests are designed to be fast:
 
 ## Dependencies
 
-Test dependencies (in `Pipfile` dev-packages):
+Test dependencies (in the `dev` dependency group of `pyproject.toml`):
 
 - `pytest~=7.2` - Testing framework
 - `pytest-cov~=4.0` - Coverage reporting
