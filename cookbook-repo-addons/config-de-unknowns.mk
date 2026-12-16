@@ -5,7 +5,7 @@
 NEWSPAPER ?= FedGazDe
 LANGUAGE ?= de
 EXTRACT_LANGUAGE ?= de
-S3_BUCKET_OCRQA ?= 40-processed-data-sandbox
+S3_BUCKET_OCRQA ?= 140-processed-data-sandbox
 PROCESS_LABEL_OCRQA ?= ocrqalexicon
 OCRQA_LANGUAGES_OPTION ?= de
 # Use HuggingFace bloom filter (production) or local path for testing:

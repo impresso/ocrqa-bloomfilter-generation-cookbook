@@ -133,6 +133,6 @@ Wikipedia Unigrams + Curated Word Lists
 
 ## External Dependencies
 
-- **S3 bucket**: `40-processed-data-sandbox` (requires AWS credentials)
+- **S3 bucket**: `140-processed-data-sandbox` (requires AWS credentials)
 - **HuggingFace Hub**: `OCR-quality-assessment-unigram` model repo (requires HF token)
 - **impresso-pipelines**: Must be installed for normalization (see `Pipfile`)

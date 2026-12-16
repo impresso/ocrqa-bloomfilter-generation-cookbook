@@ -69,7 +69,7 @@ NEWSPAPER ?= $(EMPTY)
 EXTRACT_LANGUAGE ?= nl
 
 # S3 configuration for pipeline
-S3_BUCKET_OCRQA ?= 40-processed-data-sandbox
+S3_BUCKET_OCRQA ?= 140-processed-data-sandbox
 PROCESS_LABEL_OCRQA ?= ocrqalexicon
 
 # OCR QA pipeline options
