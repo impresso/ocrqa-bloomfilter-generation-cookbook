@@ -23,6 +23,8 @@ Both workflows feed into the same curation process, where unknown words are clas
 
 ## Workflow A: Analyze OCR QA Results (Production Feedback)
 
+> **Note:** The `triage-<lang>` make targets (`cookbook-repo-addons/triage.mk`) were removed. Corpus OCR-QA processing now runs in `impresso-language-identification-cookbook` (`langidentocrqa` configs); the old `ocrqalexicon` S3 results no longer exist. Steps below remain as background; run the Python tools directly on extracted unknown words.
+
 ### Purpose
 
 Extract and curate unknown words from actual OCR processing results stored on S3.
@@ -318,7 +320,6 @@ For optimal lexicon quality, use both workflows:
 ```bash
 # Workflow A targets
 make extract-fr          # Extract unknowns from S3
-make triage-fr           # Interactive curation
 make fr-bloom            # Rebuild bloom filter
 
 # Workflow B (manual)
@@ -397,7 +398,6 @@ make CONFIG_LOCAL_MAKE=configs/config-ocrqa-wp_v2.0.0-fr.mk \
 
 ## See Also
 
-- `cookbook-repo-addons/triage.mk` - Makefile targets for curation workflow
 - [history/TRIAGE_SIMPLIFICATION_COMPLETE.md](history/TRIAGE_SIMPLIFICATION_COMPLETE.md) - Documentation of triage improvements
 - [configs/README.md](../configs/README.md) - Configuration file documentation
 - [README.md](../README.md) - Main project documentation

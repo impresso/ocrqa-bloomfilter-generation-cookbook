@@ -7,7 +7,6 @@ repeated. Use one with `CONFIG_LOCAL_MAKE`:
 CFG=configs/config-ocrqa-wp_v2.0.0-fr.mk
 make CONFIG_LOCAL_MAKE=$CFG fr-bloom                         # build
 make CONFIG_LOCAL_MAKE=$CFG deploy-fr-bloom                  # publish to HuggingFace
-make CONFIG_LOCAL_MAKE=$CFG extract-fr triage-fr             # unknown words from OCR QA results on S3, then curate
 ```
 
 ## Files
